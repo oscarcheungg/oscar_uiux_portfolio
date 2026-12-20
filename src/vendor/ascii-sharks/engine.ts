@@ -1,15 +1,23 @@
 import { AsciiRenderer, type RenderOptions } from "./renderer";
 
+/** Portfolio addition: a koi that was pressed. `at` reads where its snout
+    is right now, in canvas coordinates, so a caller can follow it. */
+export interface SplashKoi {
+  kind: SharkKind;
+  at: () => { x: number; y: number };
+}
+
 /** Portfolio addition: hooks around a click-splash. */
 export interface EngineOptions extends RenderOptions {
   /** Return false to ignore a press (say, on a link or button). */
   canSplash?: (e: PointerEvent) => boolean;
-  /** Called after a splash lands, in canvas coordinates. */
-  onSplash?: (x: number, y: number) => void;
+  /** Called after a splash lands, in canvas coordinates, with the koi the
+      press landed on (null when it landed in open water). */
+  onSplash?: (x: number, y: number, koi: SplashKoi | null) => void;
   /** How many small fish in the water (default: scales with the canvas area). */
   fishCount?: number;
 }
-import { World, type SharkSpec } from "./world";
+import { World, type Shark, type SharkKind, type SharkSpec } from "./world";
 
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
@@ -138,8 +146,23 @@ export class OceanEngine {
     const { x, y, inside } = this.toLocal(e);
     if (!inside || this.reducedMotion.matches) return;
     if (this.options.canSplash && !this.options.canSplash(e)) return;
+    // The koi the press landed on, if any: the one whose spine passes
+    // closest, within its body's width. Later koi draw on top, so they win ties.
+    let hit: Shark | null = null;
+    let best = Infinity;
+    for (const sh of this.world.sharks) {
+      const reach = Math.max(16, sh.length * 0.15);
+      for (let n = 0; n < sh.nodes.length; n += 2) {
+        const d = Math.hypot(sh.nodes[n] - x, sh.nodes[n + 1] - y);
+        if (d <= reach && d <= best) {
+          best = d;
+          hit = sh;
+        }
+      }
+    }
+    const koi = hit;
     this.world.splash(x, y);
-    this.options.onSplash?.(x, y);
+    this.options.onSplash?.(x, y, koi && { kind: koi.kind, at: () => ({ x: koi.nodes[0], y: koi.nodes[1] }) });
   };
 
   private onPointerLeave = () => {

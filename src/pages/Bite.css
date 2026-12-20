@@ -1,161 +1,183 @@
-/* Bite Case Study Styles */
+/* ── Bite ──────────────────────────────────────────────────────────────────
+   Page-only pieces. Everything else comes from case-study-showcase.css. */
 
-/* Sticky Scroll Effect Styles */
-.sticky-scroll-container {
-  display: flex;
-  gap: 6rem;
-  align-items: flex-start;
-  justify-content: center;
-  margin-top: 3rem;
-  min-height: 80vh;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
+.bi-contributions {
+  margin-top: 24px;
 }
 
-.sticky-phone-display {
-  position: sticky;
-  top: 120px;
-  flex-shrink: 0;
-  width: 320px;
-  height: 640px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.bi-solo {
+  display: grid;
+  justify-items: center;
 }
 
-.phone-frame {
-  width: 100%;
-  height: 100%;
-  position: relative;
+.bi-solo .sc-phone__caption {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The question follows the two paragraphs that lead to it. */
+.cs-page--showcase[data-accent='bite'] .sc-split .sc-text + .sc-statement {
+  margin-top: 28px;
+}
+
+/* ── the four platforms ─────────────────────────────────────────────────── */
+
+/* A real table: a frame, a tinted header row, and a rule under each row. */
+.bi-table {
+  max-width: 800px;
   overflow: hidden;
-  border-radius: 4rem;
+  border-radius: 12px;
+  background: var(--glass-white);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--glass-shadow);
 }
 
-.phone-video {
+.bi-matrix {
   width: 100%;
-  height: 100%;
-  border-radius: 4rem;
-  object-fit: contain;
-  transition: opacity 0.25s ease;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.scrollable-content {
-  flex: 1;
-  padding-right: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 80vh;
+.bi-matrix th {
+  font-weight: 400;
 }
 
-.content-section {
-  margin-bottom: 14rem;
-  opacity: 0.3;
-  transform: translateY(20px);
-  transition: all 0.6s ease;
-  text-align: left;
-  width: 100%;
-}
-
-.content-section:first-child {
-  margin-top: 12rem;
-}
-
-.content-section.active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.content-title {
-  font-size: 1.5rem; /* text-2xl base */
+.bi-matrix thead th {
+  padding: 14px 8px;
+  background: var(--glass);
+  font-size: 13px;
   font-weight: 500;
-  margin-bottom: 1.5rem;
-  line-height: 1.3;
-  color: rgb(23 23 23);
+  text-align: center;
+  color: var(--ink);
 }
 
-@media (min-width: 768px) {
-  .content-title {
-    font-size: 1.5rem;
-  }
+.bi-matrix tbody th {
+  padding: 16px 16px 16px 24px;
+  text-align: left;
+  color: var(--ink);
 }
 
-.content-description {
-  font-size: 1rem; /* text-base */
-  line-height: 1.7;
-  width: 100%;
-  color: rgb(38 38 38);
+.bi-matrix td {
+  width: 17%;
+  padding: 16px 8px;
+  text-align: center;
 }
 
-@media (min-width: 768px) {
-  .content-description {
-    font-size: 1rem;
-  }
+.bi-matrix tbody :is(th, td) {
+  border-top: 1px solid var(--line);
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .sticky-scroll-container {
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .sticky-phone-display {
-    position: relative;
-    top: auto;
-    width: 280px;
-    height: 560px;
-    margin: 0 auto;
-  }
-
-  .scrollable-content {
-    padding-right: 0;
-    min-height: auto;
-  }
-
-  .content-section {
-    margin-bottom: 4rem;
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .content-section:first-child {
-    margin-top: 2rem;
-  }
-
-  .content-description {
-    max-width: none;
-  }
+.bi-matrix :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--line);
 }
 
-@media (max-width: 768px) {
-  .sticky-scroll-container {
+.bi-mark {
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
+  vertical-align: middle;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.bi-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bi-mark[data-has] {
+  color: var(--csa);
+  opacity: 1;
+}
+
+/* Narrow: each feature takes its own line, with the four marks under it. */
+@container showcase (max-width: 519px) {
+  .bi-matrix,
+  .bi-matrix thead,
+  .bi-matrix tbody {
+    display: block;
+  }
+
+  .bi-matrix tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bi-matrix thead th:first-child {
     display: none;
   }
 
-  .phone-frame {
-    width: 280px;
-    height: 560px;
-    margin: 0 auto 2rem auto;
-    border-radius: 3.5rem;
+  .bi-matrix thead th {
+    padding: 12px 3px;
+    font-size: clamp(10px, 3.4cqi, 12px);
+    overflow-wrap: anywhere;
   }
 
-  .phone-video {
-    border-radius: 3.5rem;
+  .bi-matrix tbody th {
+    grid-column: 1 / -1;
+    padding: 14px 16px 0;
+    border-left: 0;
   }
 
-  .content-title {
-    font-size: 1.25rem; /* text-xl mobile */
-  }
-
-  .content-section {
-    margin-bottom: 3rem;
-  }
-
-  .content-section:first-child {
-    margin-top: 1rem;
+  .bi-matrix td {
+    width: auto;
+    padding: 8px 4px 14px;
+    border-top: 0 !important;
   }
 }
 
+/* ── the finding that changed the project ───────────────────────────────── */
+
+.bi-insight {
+  display: grid;
+  gap: 24px;
+}
+
+/* ── the loop ───────────────────────────────────────────────────────────── */
+
+.bi-loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.bi-loop li {
+  display: flex;
+  align-items: center;
+}
+
+/* An arrow to the next step, and one that turns back after the last. */
+.bi-loop li::after {
+  content: '→';
+  margin: 0 14px;
+  font-weight: 400;
+  color: var(--cs-label, #0d99ff);
+}
+
+.bi-loop li:last-child::after {
+  content: '↺';
+  margin-right: 0;
+}
+
+@media (max-width: 640px) {
+  .bi-loop {
+    font-size: 16px;
+  }
+
+  .bi-loop li::after {
+    margin: 0 10px;
+  }
+}

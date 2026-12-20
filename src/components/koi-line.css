@@ -1,0 +1,67 @@
+/* ── What the koi say (see KoiLine.tsx) ───────────────────────────────── */
+
+/* A layer the size of the pond. It never takes clicks. */
+.koi-line-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Positioned by the script, which follows the koi. */
+.koi-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* The bubble: a small pill of the homepage's liquid glass (see --glass in
+   home.css), thin and flat, so the koi and the water show through it. */
+.koi-line__bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 10px;
+  /* Half a one-line bubble's height: a pill on one line, soft on two. */
+  border-radius: 12px;
+  background: var(--glass, rgba(236, 244, 255, 0.46));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge, rgba(15, 30, 60, 0.07)),
+    inset 0 1px 0 var(--glass-shine, rgba(255, 255, 255, 0.95)),
+    0 6px 16px -10px rgba(31, 46, 64, 0.28);
+  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink, #171717) 72%, transparent);
+  transform-origin: 50% 100%;
+  animation: koi-line 2.4s both;
+}
+
+/* Rises in softly, holds, fades. 2.4s in all, the same as SHOW_MS. */
+@keyframes koi-line {
+  0% {
+    opacity: 0;
+    translate: 0 4px;
+    scale: 0.94;
+  }
+  9% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  84% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+}

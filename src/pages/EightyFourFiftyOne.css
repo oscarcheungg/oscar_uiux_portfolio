@@ -1,0 +1,587 @@
+/* ── 84.51° only: the comparison, the structure outline and the roadmap ─── */
+
+/* ── comparison: KAP's column sits on glass, everything else is type ───── */
+
+.kap-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.kap-matrix th {
+  font-weight: 400;
+}
+
+.kap-matrix thead th {
+  padding: 12px 4px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.kap-matrix tbody th {
+  padding: 15px 16px 15px 0;
+  text-align: left;
+  color: var(--ink);
+}
+
+.kap-matrix td {
+  width: 16%;
+  padding: 15px 4px;
+  text-align: center;
+}
+
+.kap-matrix tbody :is(th, td) {
+  border-top: 1px solid var(--line);
+}
+
+.kap-matrix thead th[data-kap] {
+  border-radius: 12px 12px 0 0;
+  font-weight: 500;
+  color: var(--csa);
+  box-shadow:
+    inset 1px 0 0 var(--glass-edge),
+    inset -1px 0 0 var(--glass-edge),
+    inset 0 1px 0 var(--glass-edge);
+}
+
+.kap-matrix [data-kap] {
+  background: var(--glass);
+  box-shadow:
+    inset 1px 0 0 var(--glass-edge),
+    inset -1px 0 0 var(--glass-edge);
+}
+
+.kap-matrix tbody tr:last-child [data-kap] {
+  border-radius: 0 0 12px 12px;
+  box-shadow:
+    inset 1px 0 0 var(--glass-edge),
+    inset -1px 0 0 var(--glass-edge),
+    inset 0 -1px 0 var(--glass-edge);
+}
+
+.kap-mark {
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
+  vertical-align: middle;
+  color: var(--muted);
+}
+
+.kap-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kap-mark[data-support='yes'] {
+  color: var(--csa);
+}
+
+.kap-mark[data-support='no'] {
+  opacity: 0.8;
+}
+
+/* Narrow: each feature takes its own line, with the four marks under it. */
+@container showcase (max-width: 519px) {
+  .kap-matrix,
+  .kap-matrix thead,
+  .kap-matrix tbody {
+    display: block;
+  }
+  .kap-matrix tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kap-matrix thead th:first-child {
+    display: none;
+  }
+  .kap-matrix thead th {
+    padding: 8px 0;
+    font-size: 12px;
+  }
+  .kap-matrix thead th[data-kap],
+  .kap-matrix tbody tr:last-child [data-kap] {
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+  }
+  .kap-matrix tbody th {
+    grid-column: 1 / -1;
+    padding: 14px 0 6px;
+  }
+  .kap-matrix td {
+    width: auto;
+    padding: 6px 0;
+  }
+  .kap-matrix tbody td {
+    border-top: 0;
+  }
+  .kap-matrix tbody td[data-kap] {
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+  }
+  .kap-matrix tbody tr {
+    padding-bottom: 12px;
+  }
+}
+
+/* ── what I did ─────────────────────────────────────────────────────────── */
+
+.kap-contributions {
+  margin-top: 24px;
+}
+
+/* ── structure: one root, five branches ─────────────────────────────────── */
+
+.kap-tree {
+  --rail: 13px; /* where the line sits inside a branch */
+
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.kap-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kap-tree__root,
+.cs-page--showcase .kap-tree h4 {
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink);
+}
+
+.kap-tree__branches {
+  display: grid;
+  gap: 28px;
+}
+
+.kap-tree .kap-tree__branches {
+  padding-top: 24px;
+}
+
+.kap-tree .kap-tree__branches ul {
+  padding-top: 8px;
+}
+
+.kap-tree__branches ul > li {
+  position: relative;
+  padding: 5px 0 5px 32px;
+  text-wrap: pretty;
+}
+
+/* the line, then the stop */
+.kap-tree__branches ul > li::before,
+.kap-tree__branches ul > li::after {
+  content: '';
+  position: absolute;
+}
+
+.kap-tree__branches ul > li::before {
+  top: 0;
+  bottom: 0;
+  left: var(--rail);
+  width: 1px;
+  background: var(--accent-line);
+  opacity: 0.6;
+}
+
+.kap-tree__branches ul > li:first-child::before {
+  top: -8px;
+}
+
+.kap-tree__branches ul > li:last-child::before {
+  bottom: auto;
+  height: 15px;
+}
+
+.kap-tree__branches ul > li:only-child::before {
+  height: 23px;
+}
+
+.kap-tree__branches ul > li::after {
+  top: 12px;
+  left: calc(var(--rail) - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a9b6c6;
+}
+
+/* The parts that keep people in control. */
+.kap-tree__branches ul > li[data-control] {
+  color: var(--csa);
+}
+
+.kap-tree__branches ul > li[data-control]::after {
+  background: var(--accent-bright, #0d99ff);
+}
+
+@container showcase (min-width: 520px) and (max-width: 859px) {
+  .kap-tree__branches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 28px;
+  }
+}
+
+/* Wide: the root sits over the middle and one line reaches all five. */
+@container showcase (min-width: 860px) {
+  .kap-tree__root {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
+  .kap-tree__root::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 1px;
+    height: 24px;
+    background: var(--accent-line);
+  }
+  .kap-tree__branches {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .kap-tree__branches > li {
+    position: relative;
+    padding-top: 24px;
+  }
+  .cs-page--showcase .kap-tree h4 {
+    padding-inline: 8px;
+    text-align: center;
+  }
+  .kap-tree__branches > li::before,
+  .kap-tree__branches > li:not(:first-child, :last-child)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    border: 0 solid var(--accent-line);
+  }
+  /* across */
+  .kap-tree__branches > li::before {
+    right: -8px;
+    left: -8px;
+    border-top-width: 1px;
+  }
+  /* down */
+  .kap-tree__branches > li:not(:first-child, :last-child)::after {
+    top: 1px;
+    left: 50%;
+    height: 23px;
+    border-left-width: 1px;
+  }
+  /* the two ends turn the corner */
+  .kap-tree__branches > li:first-child::before {
+    left: 50%;
+    height: 24px;
+    border-left-width: 1px;
+    border-top-left-radius: 12px;
+  }
+  .kap-tree__branches > li:last-child::before {
+    right: 50%;
+    height: 24px;
+    border-right-width: 1px;
+    border-top-right-radius: 12px;
+  }
+}
+
+/* ── explorations: a label, then the card at full size ──────────────────── */
+
+.kap-directions {
+  display: grid;
+  gap: 40px;
+}
+
+.kap-directions__row {
+  display: grid;
+  gap: 12px 40px;
+  align-items: center;
+}
+
+.kap-directions__row p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.kap-directions__row strong {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@container showcase (min-width: 720px) {
+  .kap-directions__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    column-gap: 64px;
+  }
+  /* Same right edge as the V1 to V3 cards below. */
+  .kap-directions__row .sc-figure {
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+/* ── rounds: V1 to V3 down one line, notes on the left, cards on the right ─ */
+
+.kap-rounds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kap-rounds li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 20px;
+}
+
+/* The rail: the version, with the line running to the next one. */
+.kap-rounds__version {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / -1;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  text-align: center;
+  color: var(--csa);
+}
+
+.kap-rounds__version::before,
+.kap-rounds__version::after {
+  content: '';
+  flex: 1;
+  width: 1px;
+  margin-inline: auto;
+  background: var(--accent-line);
+}
+
+.kap-rounds__version::before {
+  display: none;
+}
+
+.kap-rounds li:not(:last-child) .kap-rounds__version {
+  padding-bottom: 10px;
+}
+
+.kap-rounds li:last-child .kap-rounds__version::after {
+  background: none;
+}
+
+.kap-rounds dl {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.kap-rounds dt {
+  color: var(--muted);
+}
+
+.kap-rounds dd {
+  margin: 0;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.kap-rounds .sc-figure {
+  width: 100%;
+  padding: 20px 0 48px;
+}
+
+.kap-rounds li:last-child .sc-figure {
+  padding-bottom: 0;
+}
+
+@container showcase (min-width: 720px) {
+  .kap-rounds {
+    margin-block: -20px;
+  }
+  .kap-rounds li {
+    grid-template-columns: 24px minmax(0, 1fr) min(340px, 48cqi);
+    grid-template-rows: auto;
+    column-gap: 28px;
+  }
+  /* Level with the middle of its card, so the line joins all three. */
+  .kap-rounds__version::before {
+    display: block;
+  }
+  .kap-rounds li:first-child .kap-rounds__version::before {
+    background: none;
+  }
+  .kap-rounds li .kap-rounds__version,
+  .kap-rounds li:not(:last-child) .kap-rounds__version {
+    padding-bottom: 0;
+  }
+  .kap-rounds dl {
+    align-self: center;
+    padding-right: 20px;
+  }
+  .kap-rounds .sc-figure,
+  .kap-rounds li:last-child .sc-figure {
+    padding: 20px 0;
+  }
+}
+
+/* Tablet: labels go above their text, so the lines stay readable. */
+@container showcase (min-width: 720px) and (max-width: 859px) {
+  .kap-rounds dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .kap-rounds dd + dt {
+    margin-top: 12px;
+  }
+}
+
+/* ── the card component, one picture per state ──────────────────────────── */
+
+.kap-components {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.kap-components .sc-caption {
+  margin-top: 10px;
+}
+
+@container showcase (min-width: 640px) {
+  .kap-components {
+    grid-template-columns: repeat(3, minmax(0, 272px));
+    justify-content: space-between;
+    gap: 32px 28px;
+  }
+}
+
+/* ── roadmap: one line, three stops ─────────────────────────────────────── */
+
+.kap-roadmap {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.kap-roadmap li {
+  position: relative;
+  padding: 0 0 32px 24px;
+}
+
+.kap-roadmap li::before,
+.kap-roadmap li::after {
+  content: '';
+  position: absolute;
+  background: var(--accent-line);
+}
+
+/* the line, then the stop */
+.kap-roadmap li::before {
+  top: 12px;
+  bottom: -12px;
+  left: 3px;
+  width: 1px;
+  opacity: 0.5;
+}
+
+.kap-roadmap li:last-child::before {
+  display: none;
+}
+
+.kap-roadmap li::after {
+  top: 9px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-bright, #0d99ff);
+}
+
+.kap-roadmap span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cs-page--showcase .kap-roadmap h4 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@container showcase (min-width: 720px) {
+  .kap-roadmap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kap-roadmap li {
+    padding: 24px 40px 0 0;
+  }
+  .kap-roadmap li::before {
+    top: 3px;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 1px;
+  }
+  .kap-roadmap li:last-child::before {
+    display: block;
+    background: linear-gradient(to right, var(--accent-line), transparent);
+  }
+  .kap-roadmap li::after {
+    top: 0;
+  }
+}
+
+/* ── later concepts: a wide screen beside a tall panel, the same height ─── */
+
+.kap-concepts {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+
+@container showcase (min-width: 720px) {
+  .kap-concepts {
+    grid-template-columns: minmax(0, 640fr) minmax(0, 260fr);
+    column-gap: clamp(36px, 6cqi, 60px);
+  }
+}
+
+/* The workshop decision reads left to right; its boards and caption sit
+   centred beneath it. */
+.kap-workshop :is(.sc-figure, .sc-figure__media, .sc-caption) {
+  margin-inline: auto;
+}
+
+.kap-workshop .sc-caption {
+  max-width: 520px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The reflection reads as a few short paragraphs beside the photo. */
+.kap-reflection > .sc-text + .sc-text {
+  margin-top: 20px;
+}
+
+/* The workshop paragraph sits right under the section title, so keep the usual
+   gap between it and the next subsection. */
+.cs-page--showcase .cs-section > .kap-workshop + .sc-decision { margin-top: 120px; }
+@media (max-width: 640px) {
+  .cs-page--showcase .cs-section > .kap-workshop + .sc-decision { margin-top: 88px; }
+}

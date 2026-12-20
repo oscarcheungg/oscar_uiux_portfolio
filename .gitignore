@@ -31,6 +31,8 @@ dist-ssr
 *.mp4
 !public/runwithFriends.mp4
 !public/centibleAssets/centibleDemo.mp4
+!public/centibleAssets/centibleDemoPhone.mp4
+!public/spotifyAssets/companionApp.mp4
 !public/8451Assets/HomepageDemo.mp4
 !public/8451Assets/CampaignAdGroupDemo.mp4
 !public/wigoAssets/VidOne.mp4

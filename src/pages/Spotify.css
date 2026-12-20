@@ -1,488 +1,227 @@
-/* Spotify Case Study Styles */
+/* ── Spotify, Playlist Mode ────────────────────────────────────────────────
+   Page-only pieces. The type, widths, glass and spacing come from
+   case-study-showcase.css, shared with 84.51°. What's here is what this
+   story needs and that one didn't: two small diagrams, a
+   tap count per app with its icon, and my two flow diagrams.
 
-/* Hide scrollbar for horizontal scroll */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+   Spotify's green appears only where Playlist Mode itself does: the plus,
+   and the dots that count a tap. */
+
+.cs-page--showcase[data-accent='spotify'] {
+  --sp-green: #1db954;
+  --sp-green-ink: #12833a; /* readable at text size on white */
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+html[data-theme='dark'] .cs-page--showcase[data-accent='spotify'] {
+  --sp-green-ink: #1ed760;
 }
 
-.spotify-hero-bg {
-  width: 100vw;
-  background: #f5f5f7;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 60vh;
-  margin: 0;
-  padding: 0;
+.sp-contributions {
+  margin-top: 24px;
 }
 
-.spotify-hero-img-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
+/* ── phones ─────────────────────────────────────────────────────────────── */
 
-.spotify-hero-img {
-  width: 100%;
-  height: auto;
-}
-
-.spotify-label {
-  font-size: 0.875rem; /* text-sm */
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  margin-bottom: 0.5rem;
-  margin-top: 3rem;
-  color: rgb(115 115 115);
-}
-
-.spotify-title {
-  font-size: 1.5rem; /* text-2xl base */
-  font-weight: 500;
-  margin: 0.2rem 0 1.2rem 0;
-}
-
-@media (min-width: 640px) {
-  .spotify-title {
-    font-size: 1.5rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .spotify-title {
-    font-size: 1.5rem;
-  }
-}
-
-.spotify-process-title {
-  font-size: 1.5rem; /* text-2xl base */
-  font-weight: 500;
-  margin: 3rem 0 1.2rem 0;
-}
-
-@media (min-width: 640px) {
-  .spotify-process-title {
-    font-size: 1.5rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .spotify-process-title {
-    font-size: 1.5rem;
-  }
-}
-
-.spotify-text {
-  font-size: 1rem; /* text-base */
-  margin-bottom: 1.5rem;
-  line-height: 1.7;
-  color: rgb(23 23 23);
-}
-
-@media (min-width: 768px) {
-  .spotify-text {
-    font-size: 1rem;
-  }
-}
-
-.spotify-divider {
-  border: none;
-  border-top: 1px solid rgb(229 229 229);
-  margin: 1.5rem 0 2.5rem 0;
-}
-
-.spotify-grid {
+/* One phone on its own half of a split. */
+.sp-solo {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
-  margin-bottom: 3.5rem;
+  justify-items: center;
 }
 
-.spotify-grid-heading {
-  font-size: 1.25rem; /* text-xl */
-  font-weight: 500;
-  margin-bottom: 1rem;
+.sp-build {
+  margin-top: 36px !important;
 }
 
-.spotify-grid p {
-  font-size: 1rem; /* text-base */
-  font-weight: 400;
-  margin: 0;
-  line-height: 2;
+.sp-build + .sc-notes {
+  margin-top: 12px;
+  gap: 14px;
 }
 
-@media (min-width: 768px) {
-  .spotify-grid p {
-    font-size: 1rem;
+/* ── why it matters ─────────────────────────────────────────────────────── */
+
+.sp-why {
+  display: grid;
+  gap: 20px;
+}
+
+@container showcase (min-width: 640px) {
+  .sp-why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
   }
 }
 
-.spotify-process-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2rem;
-  margin-top: 2.5rem;
-  margin-bottom: 3.5rem;
-}
-
-.spotify-process-step {
+.sp-why__tile {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  margin: 0;
+  padding: 28px;
 }
 
-.spotify-process-circle {
-  width: 56px;
-  height: 56px;
-  background: #1db954;
-  color: #fff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  font-weight: 500;
-  margin-bottom: 1rem;
-}
-
-.spotify-process-step-title {
-  font-size: 1rem;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  text-align: center;
-}
-
-.spotify-process-step-desc {
-  font-size: 0.9375rem; /* ~text-base-sm */
-  text-align: center;
-  line-height: 1.6;
-  color: rgb(23 23 23);
-}
-
-@media (min-width: 768px) {
-  .spotify-process-step-desc {
-    font-size: 1rem; /* text-base md */
-  }
-}
-
-.spotify-flow-title {
-  font-size: 1.25rem; /* text-xl base */
-  font-weight: 500;
-  margin: 3rem 0 1rem 0;
-  color: rgb(23 23 23);
-}
-
-@media (min-width: 640px) {
-  .spotify-flow-title {
-    font-size: 1.5rem; /* text-2xl sm */
-  }
-}
-
-@media (min-width: 768px) {
-  .spotify-flow-title {
-    font-size: 1.5rem;
-  }
-}
-
-.spotify-img-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 2.5rem 0;
-  width: 100%;
-}
-
-.spotify-img {
-  max-width: 100%;
-  height: auto;
-  transition: transform 0.3s ease;
-}
-
-.spotify-img-wrap:hover .spotify-img {
-  transform: scale(1.02);
-}
-
-.spotify-problem-video-wrap,
-.spotify-quick-add-video-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 2.5rem 0;
-  width: 100%;
-}
-
-.spotify-problem-video,
-.spotify-quick-add-video {
-  max-width: 350px;
-  width: 100%;
-  border-radius: 16px;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
-  background: #fff;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.spotify-problem-video-wrap:hover .spotify-problem-video,
-.spotify-quick-add-video-wrap:hover .spotify-quick-add-video {
-  transform: scale(1.02);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-}
-
-/* Sticky Scroll Effect Styles */
-.sticky-scroll-container {
-  display: flex;
-  gap: 6rem;
-  align-items: flex-start;
-  justify-content: center;
-  margin-top: 3rem;
-  min-height: 80vh;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.sticky-phone-display {
-  position: sticky;
-  top: 120px;
-  flex-shrink: 0;
-  width: 320px;
-  height: 640px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.phone-frame {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  overflow: hidden;
-  border-radius: 4rem;
-}
-
-.phone-video {
-  width: 100%;
-  height: 100%;
-  border-radius: 4rem;
-  object-fit: contain;
-  transition: opacity 0.25s ease;
-}
-
-.scrollable-content {
+.sp-why__tile > :first-child {
   flex: 1;
-  padding-right: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 80vh;
+  align-content: center;
 }
 
-.content-section {
-  margin-bottom: 14rem;
-  opacity: 0.3;
-  transform: translateY(20px);
-  transition: all 0.6s ease;
-  text-align: left;
-  width: 100%;
+.sp-why__tile figcaption {
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
 }
 
-.content-section:first-child {
-  margin-top: 12rem;
-}
-
-.content-section.active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.content-title {
-  font-size: 1.5rem; /* text-2xl base */
+.sp-why__tile figcaption span {
+  display: block;
   font-weight: 500;
-  margin-bottom: 1.5rem;
-  line-height: 1.3;
-  color: rgb(23 23 23);
+  color: var(--ink);
 }
 
-@media (min-width: 768px) {
-  .content-title {
-    font-size: 1.5rem;
-  }
+/* Four songs, four taps each. */
+.sp-songs {
+  display: grid;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
 }
 
-.content-description {
-  font-size: 1rem; /* text-base */
-  line-height: 1.7;
-  width: 100%;
-  color: rgb(38 38 38);
+.sp-songs__row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
 }
 
-@media (min-width: 768px) {
-  .content-description {
-    font-size: 1rem;
-  }
+.sp-songs__taps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
 }
 
-/* Mobile Final Designs Section */
-.final-designs-mobile {
-  display: none;
+.sp-songs__tap {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
 }
 
-.final-design-mobile-block {
-  margin-bottom: 4rem;
+/* Liked Songs fills; the playlist doesn't. */
+.sp-pile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .sticky-scroll-container {
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .sticky-phone-display {
-    position: relative;
-    top: auto;
-    width: 280px;
-    height: 560px;
-    margin: 0 auto;
-  }
-
-  .scrollable-content {
-    padding-right: 0;
-    min-height: auto;
-  }
-
-  .content-section {
-    margin-bottom: 4rem;
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .content-section:first-child {
-    margin-top: 2rem;
-  }
-
-  .content-description {
-    max-width: none;
-  }
+.sp-pile > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
 }
 
-/* Section container classes */
-.spotify-problem-container,
-.spotify-research-container,
-.spotify-competitor-container,
-.spotify-problems-container,
-.spotify-persona-container,
-.spotify-user-flow-container,
-.spotify-feature-explorations-container,
-.spotify-solution-container,
-.spotify-conclusion-container {
-  margin-top: 4rem;
+.sp-pile__name {
+  margin-bottom: 6px;
 }
 
-.spotify-competitor-container,
-.spotify-problems-container,
-.spotify-persona-container,
-.spotify-user-flow-container,
-.spotify-feature-explorations-container,
-.spotify-solution-container,
-.spotify-conclusion-container {
-  margin-top: 5rem;
+.sp-pile__song {
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(15, 30, 60, 0.16);
 }
 
-@media (max-width: 768px) {
-  .sticky-scroll-container {
-    display: none;
-  }
+.sp-pile__song--empty {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(15, 30, 60, 0.16);
+  border-radius: 4px;
+  opacity: 0.8;
+}
 
-  .final-designs-mobile {
-    display: block;
-  }
+html[data-theme='dark'] .sp-songs__tap {
+  background: #1c1c1e;
+}
 
-  .spotify-problem-container,
-  .spotify-research-container,
-  .spotify-competitor-container,
-  .spotify-problems-container,
-  .spotify-persona-container,
-  .spotify-user-flow-container,
-  .spotify-feature-explorations-container,
-  .spotify-solution-container,
-  .spotify-conclusion-container {
-    margin-top: 3rem;
-  }
+html[data-theme='dark'] .sp-pile__song {
+  background: rgba(255, 255, 255, 0.22);
+}
 
-  .spotify-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
+html[data-theme='dark'] .sp-pile__song--empty {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
 
-  .spotify-grid-heading {
-    font-size: 1rem;
-  }
+/* ── taps per app ───────────────────────────────────────────────────────── */
 
-  .spotify-text {
-    font-size: 1rem; /* text-base mobile */
-  }
+.sp-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 800px;
+  margin: 0;
+}
 
-  .spotify-title,
-  .spotify-process-title {
-    font-size: 1.25rem; /* text-xl mobile */
-  }
-
-  .spotify-process-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-
-  .spotify-process-circle {
-    width: 48px;
-    height: 48px;
-    font-size: 1.25rem; /* text-xl mobile */
-  }
-
-    .spotify-process-step-title {
-      font-size: 1rem; /* text-base mobile */
-    }
-
-    .spotify-process-step-desc {
-      font-size: 0.875rem; /* text-sm mobile */
-    }
-
-  .spotify-hero-bg {
-    min-height: 0;
-    padding: 0;
-  }
-
-  .spotify-label {
-    margin-top: 2rem;
-  }
-
-  .phone-frame {
-    width: 280px;
-    height: 560px;
-    margin: 0 auto 2rem auto;
-    border-radius: 3.5rem;
-  }
-
-  .phone-video {
-    border-radius: 3.5rem;
-  }
-
-    .content-title {
-      font-size: 1.25rem; /* text-xl mobile */
-    }
-
-  .content-section {
-    margin-bottom: 3rem;
-  }
-
-  .content-section:first-child {
-    margin-top: 1rem;
+@container showcase (min-width: 640px) {
+  .sp-apps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
+.sp-apps > div {
+  padding: 18px 20px 16px;
+  border-radius: 12px;
+}
+
+.sp-apps dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sp-apps dt img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 23%;
+}
+
+.sp-apps .sc-glass dt {
+  color: var(--ink);
+}
+
+.sp-apps dd {
+  margin: 12px 0 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.sp-apps dd span {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* ── my flow diagrams ───────────────────────────────────────────────────── */
+
+.sp-counted {
+  margin-top: 20px !important;
+}
+
+/* ── small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .sp-why__tile {
+    padding: 20px;
+  }
+}

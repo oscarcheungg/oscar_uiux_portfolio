@@ -1,589 +1,789 @@
-import { motion } from 'framer-motion';
+import { Check, Minus } from 'lucide-react';
+import { CaseStudyHeader, CaseStudySection, CaseStudyLayout } from '../components/CaseStudy';
 import {
-  Check,
-  X,
-  TrendingUp,
-  MousePointerClick,
-  Target,
-  SlidersHorizontal,
-  ListOrdered,
-} from 'lucide-react';
-import {
-  CaseStudyHeader,
-  CaseStudySection,
-  CaseStudyFigure,
-  CaseStudyCard,
-  CaseStudyLayout,
-  CaseStudyTLDR,
-  CaseStudyCallout,
-  CaseStudyPoints,
-  CaseStudyDuo,
-} from '../components/CaseStudy';
+  ShowcaseText,
+  ShowcaseGlass,
+  ShowcaseQuote,
+  ShowcaseImage,
+  ShowcaseVideo,
+  ShowcaseSplit,
+  ShowcaseRows,
+  ShowcaseNotes,
+  ShowcaseHeading,
+  ShowcaseDecision,
+  ShowcaseStep,
+  ShowcaseRow,
+  ShowcaseStage,
+} from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
-import VideoCarousel from '../components/VideoCarousel';
+import './EightyFourFiftyOne.css';
 
-/* 84.51°, told for a skim like Wigo: a TL;DR up front, then seven sections
-   that each lead with a visual. Problem, the journey, the decision, testing,
-   the final card, what comes next, reflection. */
+/* 84.51°: the approved story (see docs/case-studies/8451-rewrite.md), set
+   quietly on a white page (8451-visual-pass.md). Product UI appears as
+   cutouts at readable size; the comparison, the structure and the quotes are
+   live text rather than pictures of text. */
+
+const ASSETS = '/8451Assets';
 
 const META = [
   { label: 'Role', value: 'Product Design Intern' },
-  { label: 'Team', value: 'Media Insights\nand Reporting' },
   { label: 'Timeline', value: '10 weeks' },
-  { label: 'Tools', value: 'Figma, FigJam,\nFigma Make, Figma Agent,\nMural, Confluence' },
+  { label: 'Team', value: 'Media Insights\nand Reporting' },
+  { label: 'Worked with', value: 'Product, engineering\nand data science' },
+  { label: 'Status', value: 'Handed off,\nnot shipped' },
+  { label: 'Tools', value: 'Figma, FigJam,\nFigma Make, Mural' },
 ];
 
-const IMPACT = [
-  {
-    title: 'Recommendations before an assistant',
-    body: 'Cross-functional workshops chose individual recommendations with clear estimated impact over a flashier conversational assistant.',
-  },
-  {
-    title: 'Tested with 6 KAP users',
-    body: 'Think-aloud sessions surfaced five findings. Every participant called estimated impact the most critical element.',
-  },
-  {
-    title: 'Recommendations at every entry point',
-    body: 'One card that prioritises on the homepage, diagnoses on campaigns and acts at the ad group and UPC level.',
-  },
-  {
-    title: 'Patterns that outlived the internship',
-    body: 'The patterns live in Meridian, and the team carried the recommendation MVP into its next phase on this research.',
-  },
+const CONTRIBUTIONS = [
+  { term: 'Research', body: 'Analyzed 9 ad platforms and mapped where users got stuck.' },
+  { term: 'Strategy', body: 'Led the workshop that put recommendations before a new assistant.' },
+  { term: 'Design', body: 'Designed the recommendation card, then tested it with 4 client success managers and 2 media buyers.' },
+  { term: 'Systems', body: 'Proposed reusable recommendation components built on Meridian.' },
+  { term: 'Handoff', body: 'Handed off the designs as a foundation for AI across 84.51°’s products.' },
 ];
 
-const SURFACE_JOBS = [
-  { surface: 'Homepage', job: 'Tell me what deserves attention' },
-  { surface: 'Campaigns', job: 'Show me where the problem is' },
-  { surface: 'Recommendation', job: 'Tell me why it is worth acting on' },
-  { surface: 'Apply', job: 'Let me act without giving up control' },
-];
-
-const USABILITY_FINDINGS = [
+const COMPETITIVE_TAKEAWAYS = [
   {
-    title: 'Estimated impact is the #1 trust driver',
-    body: 'Every participant called forecasted impact the most critical element; without it, a recommendation is just asking clients to spend more money.',
-    quote:
-      "Without the expected impact... you're pretty much just telling them to increase their bid... I definitely would not use this.",
-    icon: TrendingUp,
+    title: 'Automation is expected',
+    body: 'Amazon, Walmart and Google offered one-click apply and alerts during a campaign. In KAP, users analyzed everything by hand.',
   },
   {
-    title: 'Recommendations must live at the point of action',
-    body: 'Participants wanted a multi-placement strategy: homepage for visibility, campaign and ad group pages near the action, and a dedicated recommendations tab.',
-    quote: "The greatest benefit, I'd want to see it in multiple places.",
-    icon: MousePointerClick,
+    title: 'AI needs campaign context',
+    body: 'KAP’s Ad Assistant couldn’t see campaign data, so it couldn’t give campaign-specific advice.',
   },
   {
-    title: 'Specificity at the ad group / UPC level is essential',
-    body: 'Averages were not actionable; participants needed current versus recommended values tied to a specific campaign, ad group, or UPC.',
-    quote:
-      'If there was like maybe at the top somewhere, if it specified which specific campaign or which specific ad group this is referring to, that would be helpful.',
-    icon: Target,
-  },
-  {
-    title: 'Users need flexibility and control when applying',
-    body: 'No one wanted binary accept-or-reject; participants asked to adjust values, confirm before applying, and apply selectively.',
-    quote: 'Maybe there could be a manual option, and a do-it-for-me option.',
-    icon: SlidersHorizontal,
-  },
-  {
-    title: 'Prioritization and filtering make or break scale',
-    body: 'Participants wanted sorting by impact and urgency, severity flags for underspending, and filters to manage recommendations at scale.',
-    quote: 'Having them ordered by like most needed or most impact.',
-    icon: ListOrdered,
+    title: 'Suggestions should show their reasoning',
+    body: 'Google shows its reasoning and projected impact next to each suggestion.',
   },
 ];
 
-const CARD_PRINCIPLES = [
+const DIRECTIONS = [
   {
-    title: 'Lead with expected impact',
-    body: 'Advertisers decide whether a recommendation is worth considering before they care how it works.',
+    src: `${ASSETS}/DirectionCompactRow.png`,
+    size: [1120, 98] as [number, number],
+    title: 'Compact row',
+    body: 'One line per recommendation.',
+    alt: 'A recommendation as a single compact row with metrics and an Apply button',
   },
   {
-    title: 'Show exactly what changes',
-    body: 'Current value next to recommended value, against a named campaign, ad group and UPC.',
+    src: `${ASSETS}/DirectionImpactFirst.png`,
+    size: [1120, 462] as [number, number],
+    title: 'Impact first',
+    body: 'The estimated lift leads.',
+    alt: 'A recommendation card led by a large +18% estimated impact',
   },
   {
-    title: 'Explain the reasoning',
-    body: 'Enough of the why to support a judgement, without turning the card into a report.',
-  },
-  {
-    title: 'Preserve control',
-    body: 'Inspect, adjust the value, apply selectively, and recover afterwards, rather than an opaque one-click accept.',
+    src: `${ASSETS}/DirectionBundled.png`,
+    size: [1120, 415] as [number, number],
+    title: 'Bundled by campaign',
+    body: 'Every change for one campaign, together.',
+    alt: 'Three recommendations for one campaign grouped in a single card with Apply all',
   },
 ];
 
+/* V1 to V3, each with the change it made and what it left open. */
+const ROUNDS: {
+  version: string;
+  src: string;
+  size: [number, number];
+  alt: string;
+  changed: string;
+  nextLabel: string;
+  next: string;
+}[] = [
+  {
+    version: 'V1',
+    src: `${ASSETS}/IterationV1Card.webp`,
+    size: [1280, 862],
+    alt: 'Version 1 of the card, with a red warning icon beside the headline',
+    changed: 'Clearer buttons.',
+    nextLabel: 'Problem',
+    next: 'The red warning icon read as an error.',
+  },
+  {
+    version: 'V2',
+    src: `${ASSETS}/IterationV2Card.webp`,
+    size: [1280, 980],
+    alt: 'Version 2 of the card, with a category label in place of the warning icon',
+    changed: 'A category replaced the warning.',
+    nextLabel: 'Risk',
+    next: 'People could misread the category.',
+  },
+  {
+    version: 'V3',
+    src: `${ASSETS}/IterationV3Card.webp`,
+    size: [1280, 980],
+    alt: 'Version 3 of the card, with outlined metrics and a solid Apply button',
+    changed: 'Matched Meridian and made Apply the main action.',
+    nextLabel: 'Next',
+    next: 'This is the version I tested.',
+  },
+];
+
+/* What happens around Apply, in order. The widths bring the UI in all three
+   to the same scale; the stages they sit on are identical. The failure toast
+   appears with the other toasts in the design system. */
+const STATES: {
+  src: string;
+  size: [number, number];
+  maxWidth: number;
+  alt: string;
+  label: string;
+  caption: string;
+}[] = [
+  {
+    src: `${ASSETS}/StateModify.png`,
+    size: [880, 528],
+    maxWidth: 248,
+    alt: 'Modify Recommendation dialog with a field for a new bid',
+    label: 'Modify',
+    caption: 'Enter a different bid.',
+  },
+  {
+    src: `${ASSETS}/StateConfirm.png`,
+    size: [880, 433],
+    maxWidth: 248,
+    alt: 'Apply Recommendation dialog showing the current bid changing to the new bid',
+    label: 'Confirm',
+    caption: 'See the current and new bid first.',
+  },
+  {
+    src: `${ASSETS}/StateUndo.png`,
+    size: [880, 677],
+    maxWidth: 228,
+    alt: 'An applied recommendation card with an Undo button',
+    label: 'Undo',
+    caption: 'Take back an applied change.',
+  },
+];
+
+/* Where the quotes come from. The co-design sessions were earlier research,
+   not mine; the testing quotes are from my sessions with 4 client success
+   managers and 2 media buyers. */
+const RESEARCH_SOURCE = 'KAP user, past homepage co‑design research';
+const TEST_SOURCE = 'Participant, usability testing of the recommendation card';
+
+const TEST_SETUP = [
+  { title: 'Participants', body: '4 client success managers and 2 media buyers, all internal KAP users.' },
+  { title: 'Format', body: 'Moderated, 30-minute sessions. People thought out loud as they went.' },
+  { title: 'What they saw', body: 'The recommendation card, then the homepage and recommendation center.' },
+];
+
+const TEST_FINDINGS = [
+  {
+    term: 'Is this worth doing?',
+    body: 'Estimated impact was the most important part of the card.',
+    quote: {
+      source: TEST_SOURCE,
+      text: (
+        <>
+          Without the expected impact… you’re pretty much{' '}
+          <strong>just telling them to increase their bid.</strong>
+        </>
+      ),
+    },
+  },
+  {
+    term: 'Where exactly?',
+    body: 'People wanted to know exactly where a recommendation applies: not just the campaign, but the ad group and the product (UPC).',
+    quote: {
+      source: TEST_SOURCE,
+      text: (
+        <>
+          If it specified <strong>which specific campaign or ad group</strong> this is referring to,
+          that would be helpful.
+        </>
+      ),
+    },
+  },
+  {
+    term: 'Can I change it?',
+    body: 'People wanted to adjust, confirm, or apply only some.',
+    quote: {
+      source: TEST_SOURCE,
+      text: (
+        <>
+          Maybe there could be <strong>a manual option, and a do‑it‑for‑me option.</strong>
+        </>
+      ),
+    },
+  },
+];
+
+/* The information architecture, as drawn in FigJam. `control` marks the
+   parts that let people change or take back what the AI suggests. */
+const STRUCTURE: { title: string; items: { text: string; control?: boolean }[] }[] = [
+  {
+    title: 'UI surfaces',
+    items: [
+      { text: 'Homepage quick view' },
+      { text: 'Proactive notifications' },
+      { text: 'Near the point of action' },
+    ],
+  },
+  {
+    title: 'Recommendation hub',
+    items: [
+      { text: 'Grouped by campaign' },
+      { text: 'Filter by category' },
+      { text: 'Sort by priority' },
+      { text: 'Bulk select and apply' },
+    ],
+  },
+  {
+    title: 'The recommendation',
+    items: [
+      { text: 'Headline, rationale, metrics, outcome' },
+      { text: 'Further explanation' },
+      { text: 'Apply, modify or dismiss', control: true },
+      { text: 'Undo for 24 hours', control: true },
+      { text: 'Error state', control: true },
+    ],
+  },
+  {
+    title: 'Activity and history',
+    items: [
+      { text: 'Log of what was applied' },
+      { text: 'Undo option', control: true },
+      { text: 'Outcome tracking' },
+    ],
+  },
+  { title: 'Settings', items: [{ text: 'Modify before apply', control: true }] },
+];
+
+/* Each part of the final design is labeled with the testing question it
+   answers, so the link from findings to design reads without a recap. */
+const CARD_POINTS = [
+  { title: 'What to change', body: 'A plain headline and a one-line reason.' },
+  { title: 'The numbers behind it', body: 'The suggested bid, win rate and ROAS.' },
+  { title: 'Is this worth doing?', body: 'Estimated impact, right under the numbers.' },
+];
+
+const DETAIL_POINTS = [
+  { title: 'Where exactly?', body: 'The campaign, ad group and product (UPC) it applies to.' },
+  {
+    title: 'Is this worth doing?',
+    body: 'Current and suggested bid side by side, with win rate expected to go from 22% to 40%.',
+  },
+  {
+    title: 'What does it cost?',
+    body: 'ROAS dips from 4.2x to 4.1x, so the trade-off is visible before anyone applies it.',
+  },
+];
+
+/* The proposed card component: three categories ready to apply, then the
+   states a card moves through once someone has. */
+const CARD_STATES = [
+  { file: 'Budget', label: 'Budget and bidding', alt: 'Card component in the budget and bidding category' },
+  { file: 'Targeting', label: 'Targeting and reach', alt: 'Card component in the targeting and reach category' },
+  { file: 'Creative', label: 'Creative and assets', alt: 'Card component in the creative and assets category' },
+  { file: 'LoadingSpinner', label: 'Loading', alt: 'Card component while a change is being applied' },
+  { file: 'Undo', label: 'Undo', alt: 'Card component after applying, with an Undo button' },
+  { file: 'Recover', label: 'Recover', alt: 'Card component with a Recover button' },
+].map(({ file, ...card }) => ({
+  ...card,
+  src: `${ASSETS}/Component${file}.webp`,
+  size: [1026, 724] as [number, number],
+}));
+
+const OWNERSHIP = [
+  {
+    term: 'I owned',
+    body: 'Competitive analysis, journey map, workshop, information architecture, card explorations, usability sessions, the recommendation designs, the proposed component library, the roadmap and two later-stage concepts.',
+  },
+  {
+    term: 'I worked with',
+    body: 'Product, engineering and data science on priorities and feasibility, and the Ad Platform & Experiences team, who redesigned the campaigns page.',
+  },
+  {
+    term: 'Still open',
+    body: 'Forecasting that makes estimated impact reliable, testing the final designs, and testing with external advertisers.',
+  },
+];
 
 const ROADMAP = [
-  {
-    when: 'Now',
-    title: 'Validate the Experience',
-    body: 'Establish what information a recommendation must carry, test the future-state prototype against it, and define the data and model requirements those patterns imply.',
-  },
-  {
-    when: 'Next',
-    title: 'Prove Recommendation Value',
-    body: 'Build the forecasting methodology that makes estimated impact trustworthy, then ship the first recommendation types on top of it.',
-  },
-  {
-    when: 'Later',
-    title: 'Scale Automation',
-    body: 'One-click apply, a personalised Ad Assistant, and measurement through campaign performance and SUS score.',
-  },
+  { when: 'First', title: 'Prove the value', body: 'Define the minimum data recommendations need, and test the future-state prototype.' },
+  { when: 'Then', title: 'Build the ecosystem', body: 'Ship an MVP that surfaces insights first, and build the forecasting estimated impact relies on.' },
+  { when: 'Later', title: 'Mature and personalize', body: 'One-click recommendations, a smarter Ad Assistant, and SUS scores to measure usability.' },
 ];
 
-const REFLECTIONS = [
-  {
-    title: 'I designed for trust more than interfaces',
-    body: 'The hardest questions were about what a recommendation owes the person reading it: an estimated impact, an honest “why,” and a way to undo it.',
-  },
-  {
-    title: 'AI trust is earned, not added',
-    body: 'Not with a disclaimer or a sparkle icon, but by giving someone enough evidence to judge the recommendation and enough control to disagree with it.',
-  },
-  {
-    title: 'Much of design happens outside Figma',
-    body: 'In workshops with engineers and data scientists, and in naive questions asked early, which usually turned out to be the ones worth asking.',
-  },
+// ---- Comparison ----
+
+type Support = 'yes' | 'no';
+
+const PLATFORMS = ['KAP', 'Amazon', 'Walmart', 'Google'];
+
+const COMPARISON: { feature: string; support: Support[] }[] = [
+  { feature: 'Bid and budget optimization', support: ['no', 'yes', 'yes', 'yes'] },
+  { feature: 'Alerts during a campaign', support: ['no', 'yes', 'yes', 'yes'] },
+  { feature: 'Explains its recommendations', support: ['no', 'yes', 'yes', 'yes'] },
+  { feature: 'AI assistant for advertisers', support: ['yes', 'yes', 'yes', 'yes'] },
+  { feature: 'One-click apply', support: ['no', 'yes', 'yes', 'yes'] },
 ];
 
-const MATRIX_PLATFORMS = ['Kroger Ad Platform', 'Amazon Ads', 'Walmart Connect', 'Instacart Ads', 'Google Ads'];
-
-type MatrixSupport = 'yes' | 'no' | 'unknown';
-
-const COMPETITIVE_MATRIX: { feature: string; support: MatrixSupport[] }[] = [
-  { feature: 'Bidding / Budget Optimization', support: ['no', 'yes', 'yes', 'yes', 'yes'] },
-  { feature: 'Proactive Inflight Alerts', support: ['no', 'yes', 'yes', 'unknown', 'yes'] },
-  { feature: 'Recommendation Explainability', support: ['no', 'yes', 'yes', 'unknown', 'yes'] },
-  { feature: 'Advertiser-facing Conversational / GenAI Assistant', support: ['yes', 'yes', 'yes', 'no', 'yes'] },
-  { feature: 'One-click Recommendation Apply', support: ['no', 'yes', 'yes', 'unknown', 'yes'] },
-];
-
-const MATRIX_CELL_BG: Record<MatrixSupport, string> = {
-  yes: 'bg-green-50',
-  no: 'bg-red-50',
-  unknown: 'bg-neutral-50',
-};
-
-function MatrixMark({ support }: { support: MatrixSupport }) {
-  if (support === 'yes') {
-    return <Check className="w-4 h-4 mx-auto text-green-600" aria-label="Supported" />;
-  }
-  if (support === 'no') {
-    return <X className="w-4 h-4 mx-auto text-red-500" aria-label="Not supported" />;
-  }
+function SupportMark({ support }: { support: Support }) {
   return (
-    <span className="text-sm text-neutral-400" aria-label="Unclear">
-      ?
+    <span className="kap-mark" data-support={support}>
+      {support === 'yes' ? <Check strokeWidth={2} aria-hidden="true" /> : <Minus strokeWidth={1.5} aria-hidden="true" />}
+      <span className="sr-only">{support === 'yes' ? 'Yes' : 'No'}</span>
     </span>
   );
 }
 
-function CompetitiveMatrix() {
+/* The roles are spelled out because the table becomes a grid on phones,
+   which would otherwise drop its semantics. */
+function Comparison() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="overflow-x-auto rounded-[10px] bg-neutral-900/[0.035]"
-    >
-      <table className="w-full min-w-[680px] text-sm border-collapse">
-        <thead>
-          <tr className="border-b border-neutral-200">
-            <th
-              scope="col"
-              className="text-left px-6 py-5 font-label text-[12px] font-medium font-medium text-neutral-500"
-            >
-              AI Feature
+    <figure className="sc-figure">
+      <table className="kap-matrix" role="table" aria-label="AI features on four ad platforms">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              <span className="sr-only">AI feature</span>
             </th>
-            {MATRIX_PLATFORMS.map((platform, i) => (
-              <th
-                key={platform}
-                scope="col"
-                className={`px-4 py-5 text-center font-label text-[12px] font-medium font-medium ${
-                  i === 0
-                    ? 'text-[var(--csa)] bg-[var(--csa)]/5'
-                    : 'text-neutral-500'
-                }`}
-              >
+            {PLATFORMS.map((platform, i) => (
+              <th key={platform} scope="col" role="columnheader" data-kap={i === 0 || undefined}>
                 {platform}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
-          {COMPETITIVE_MATRIX.map((row, rowIndex) => (
-            <tr
-              key={row.feature}
-              className={
-                rowIndex > 0 ? 'border-t border-neutral-100' : ''
-              }
-            >
-              <th
-                scope="row"
-                className="text-left px-6 py-4 font-medium text-neutral-900 leading-snug"
-              >
+        <tbody role="rowgroup">
+          {COMPARISON.map((row) => (
+            <tr key={row.feature} role="row">
+              <th scope="row" role="rowheader">
                 {row.feature}
               </th>
               {row.support.map((support, i) => (
-                <td
-                  key={i}
-                  className={`px-4 py-5 text-center border-l border-white ${MATRIX_CELL_BG[support]}`}
-                >
-                  <MatrixMark support={support} />
+                <td key={PLATFORMS[i]} role="cell" data-kap={i === 0 || undefined}>
+                  <SupportMark support={support} />
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-    </motion.div>
+      <figcaption className="sc-caption">
+        KAP against three of the platforms I compared, on the AI features advertisers expect.
+      </figcaption>
+    </figure>
   );
 }
 
 export function EightyFourFiftyOne() {
   return (
-    <div
-      className="cs-page"
-      data-accent="8451"
-    >
+    <div className="cs-page cs-page--showcase" data-accent="8451">
       <CaseStudyLayout>
         <CaseStudyHeader
-          title="Designing AI Insights & Recommendations"
-          subtitle="Kroger Ad Platform relied heavily on manual campaign optimization. Over 10 weeks at 84.51°, I explored how actionable AI recommendations could help advertisers get from performance data to a decision, then turned what testing taught me into reusable patterns in the Meridian design system."
+          title="Turning campaign data into AI recommendations advertisers can act on"
+          subtitle="I designed AI recommendations for the Kroger Ad Platform (KAP), where brands run their ads on Kroger.com. Each one shows what to change, why, and what it’s likely to do."
           meta={META}
           cover={COVERS['8451']}
           coverAlt="84.51° AI insights and recommendations cover"
         />
 
-        <CaseStudyFigure
-          bordered={false}
-          src="/8451Assets/homepageintro.svg"
-          alt="KAP homepage with AI recommendations concept"
-          className="mt-6 max-w-3xl mx-auto"
-        />
-
-        <CaseStudyTLDR
-          summary={[
-            'Kroger Ad Platform surfaces plenty of performance data but no direction on what to do with it. Client success managers verify every recommendation by hand, and media buyers apply each change one at a time.',
-            'I benchmarked 10+ ad platforms, mapped where insight failed to become action, and tested recommendation concepts with 6 KAP users. Testing showed a recommendation has to carry its estimated impact before anyone acts on it, so I rebuilt the card around that and documented the patterns in Meridian.',
-          ]}
-          impact={IMPACT}
-        />
-
-        {/* 01 · Problem */}
+        {/* 00 · TL;DR: the problem in one line, then what I did. The final design waits for section 05. */}
         <CaseStudySection
-          num="01"
-          label="Manual by default"
-          title="Users Have the Data, But Not the Direction"
+          num="00"
+          label="TL;DR"
+          title="KAP showed advertisers their data, but never what to do with it"
         >
-          <CaseStudyCallout>
+          <div>
+            <h3 className="sc-step__title">What I did</h3>
+            <div className="kap-contributions">
+              <ShowcaseRows glass items={CONTRIBUTIONS} />
+            </div>
+          </div>
+        </CaseStudySection>
+
+        {/* 01 · Challenge */}
+        <CaseStudySection num="01" label="Challenge" title="Why every campaign change took two people">
+          <ShowcaseSplit
+            align="start"
+            text={
+              <>
+                <ShowcaseText>
+                  Consumer brands run campaigns in KAP. Each campaign holds ad groups of specific products,
+                  with bids judged by win rate and ROAS (return on ad spend).
+                </ShowcaseText>
+                <ShowcaseText>
+                  Turning those numbers into a change took two people. A client success manager
+                  pulled, checked and emailed each recommendation. A media buyer then found the
+                  campaign and made the change by hand.
+                </ShowcaseText>
+              </>
+            }
+            media={
+              <ShowcaseImage
+                src={`${ASSETS}/Workflow.png`}
+                size={[1324, 785]}
+                alt="Today’s workflow: a client success manager manually pulls, verifies, adds strategy to and emails a recommendation, then a media buyer manually finds the campaign and changes it"
+              />
+            }
+          />
+          <ShowcaseGlass note="Slow, manual optimization can leave ad spend on the table, and it left KAP behind the platforms its advertisers already used.">
             How might we turn campaign performance data into recommendations advertisers can
             understand, trust, and act on?
-          </CaseStudyCallout>
-          <p className="mb-4">
-            Client success managers pull and verify every recommendation by hand; media buyers
-            then apply each change one at a time. Insight and action sit in two places, joined
-            by a person doing the work manually.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            src="/8451Assets/Workflow.png"
-            alt="Current-state workflow: every step is manual"
-            className="max-w-[640px]"
-          />
-          <p>
-            My scope: the recommendation experience end to end, from opportunity through
-            usability testing to design-system documentation, with product, engineering and data
-            science on feasibility.
-          </p>
+          </ShowcaseGlass>
         </CaseStudySection>
 
-        {/* 02 · Research + journey mapping */}
+        {/* 02 · Discovery */}
         <CaseStudySection
           num="02"
-          label="Skipped screens"
-          title="Finding Friction Points Within the User Journey"
+          label="Discovery"
+          title="What other ad platforms did, and where KAP users got stuck"
         >
-          <p className="mb-4">
-            I benchmarked 10+ advertising platforms, from Amazon Ads and Walmart Connect to
-            Koddi and TikTok Ads Manager. The matrix maps an opportunity space, not a
-            requirements list.
-          </p>
-          <CompetitiveMatrix />
-          <p className="mb-4">
-            Then I mapped the journey from planning to performance evaluation with client
-            success manager and media buyer feedback, flagging every moment where insight
-            failed to become action. Two screens kept surfacing.
-          </p>
-          <CaseStudyDuo
-            tag="The homepage users skip past"
-            caption="It reports totals and a performance chart but offers no campaign-specific action, so users scroll straight past it."
-            items={[
-              { src: '/8451Assets/Homepage.png', alt: 'KAP homepage with performance overview' },
-              {
-                src: '/8451Assets/userQuote.png',
-                alt: 'User quote: "I usually skip right over the homepage and I don&apos;t do anything from there."',
-              },
-            ]}
+          <ShowcaseText>
+            I compared 9 ad platforms, then went back through past KAP research and feedback from
+            client success managers and media buyers to see where people got stuck.
+          </ShowcaseText>
+          <ShowcaseSplit
+            align="start"
+            text={
+              <>
+                <h3 className="sc-heading__title">Three themes from the competitive analysis</h3>
+                <ShowcaseNotes items={COMPETITIVE_TAKEAWAYS} />
+              </>
+            }
+            media={<Comparison />}
           />
-          <div className="mt-16">
-            <CaseStudyDuo
-              tag="A campaigns page with no signals"
-              caption="Every row reads the same no matter how a campaign is performing, so finding the one that needs attention means clicking in one at a time."
-              items={[
-                {
-                  src: '/8451Assets/CampaignPage.png',
-                  alt: 'KAP Onsite campaigns page with performance table',
-                },
-                {
-                  src: '/8451Assets/userQuote2.png',
-                  alt: 'User quote: "Obviously you have like a lot of clicking still... when you&apos;re managing multiple campaigns, to go through and select and find which ones you need to look at..."',
-                },
-              ]}
+          <ShowcaseSplit
+            flip
+            text={
+              <>
+                <h3 className="sc-heading__title">The homepage people skipped</h3>
+                <ShowcaseText>Totals and a chart, with nothing campaign-specific to act on.</ShowcaseText>
+                <ShowcaseQuote source={RESEARCH_SOURCE}>
+                  I usually <strong>skip right over the homepage</strong> and I don’t do anything from
+                  there.
+                </ShowcaseQuote>
+              </>
+            }
+            media={
+              <ShowcaseImage
+                look="screen"
+                zoomable
+                src={`${ASSETS}/CurrentHomepage.webp`}
+                size={[2400, 1518]}
+                alt="KAP homepage with totals and a performance overview chart"
+              />
+            }
+          />
+          <ShowcaseSplit
+            text={
+              <>
+                <h3 className="sc-heading__title">A campaigns page with no signal</h3>
+                <ShowcaseText>
+                  Every row looks the same, so finding the campaign that needs attention means opening
+                  them one by one.
+                </ShowcaseText>
+                <ShowcaseQuote source={RESEARCH_SOURCE}>
+                  Obviously you have like <strong>a lot of clicking still</strong>… when you’re managing
+                  multiple campaigns to go through and select and find which ones you need to look at…
+                </ShowcaseQuote>
+              </>
+            }
+            media={
+              <ShowcaseImage
+                look="screen"
+                zoomable
+                src={`${ASSETS}/CurrentCampaignPage.webp`}
+                size={[2400, 1519]}
+                alt="KAP Onsite campaigns page with performance table"
+              />
+            }
+          />
+        </CaseStudySection>
+
+        {/* 03 · Exploration */}
+        <CaseStudySection num="03" label="Exploration" title="Why I chose recommendations, and how the card evolved">
+          <ShowcaseText>
+            KAP’s Ad Assistant couldn’t see campaign data, and no one knew if advertisers would trust AI
+            suggestions. I led a workshop with product, engineering and data science, where insight
+            automation came out ahead on our value-versus-effort matrix. With 84.51° moving toward AI
+            across the company, I decided to design AI recommendations as the foundation for introducing
+            it. Single recommendations were the smallest way to test trust, so we marked a broader chatbot
+            as V2.
+          </ShowcaseText>
+          <div className="kap-workshop">
+            <ShowcaseImage
+              src={`${ASSETS}/WorkshopBoards.webp`}
+              size={[1860, 1807]}
+              maxWidth={520}
+              alt="Workshop boards: agenda, a value matrix, and ideas ranked by category"
+              caption="Workshop boards: the agenda, a value-versus-effort matrix, and ideas ranked by category."
             />
           </div>
-          <p className="mb-4">Mapping them gave each surface a job.</p>
-          <div className="grid md:grid-cols-2 gap-2">
-            {SURFACE_JOBS.map((item) => (
-              <CaseStudyCard key={item.surface}>
-                <h4>{item.surface}</h4>
-                <p className="mt-1">{item.job}</p>
-              </CaseStudyCard>
+
+          <ShowcaseDecision
+            title="Explore widely, then refine one card"
+            text="With recommendations as the starting point, the next question was what one card should show. I explored three directions, then refined one over three rounds before testing it."
+          >
+            <ShowcaseStep
+              title="Three directions"
+              text="I generated these with Figma Agent to explore quickly. The final design keeps two of their ideas: estimated impact on every card, and recommendations grouped by campaign."
+            >
+              <div className="kap-directions">
+                {DIRECTIONS.map((d) => (
+                  <div key={d.title} className="kap-directions__row">
+                    <p>
+                      <strong>{d.title}</strong>
+                      {d.body}
+                    </p>
+                    <ShowcaseImage look="cutout" src={d.src} size={d.size} alt={d.alt} maxWidth={400} />
+                  </div>
+                ))}
+              </div>
+            </ShowcaseStep>
+
+            <ShowcaseStep
+              title="Three rounds on one card"
+              text="Each round fixed one problem and left another open."
+            >
+              <ol className="kap-rounds">
+                {ROUNDS.map((round) => (
+                  <li key={round.version}>
+                    <p className="kap-rounds__version">{round.version}</p>
+                    <dl>
+                      <dt>Changed</dt>
+                      <dd>{round.changed}</dd>
+                      <dt>{round.nextLabel}</dt>
+                      <dd>{round.next}</dd>
+                    </dl>
+                    <ShowcaseImage look="cutout" src={round.src} size={round.size} alt={round.alt} maxWidth={340} />
+                  </li>
+                ))}
+              </ol>
+            </ShowcaseStep>
+          </ShowcaseDecision>
+        </CaseStudySection>
+
+        {/* 04 · Testing */}
+        <CaseStudySection num="04" label="Testing" title="What testing showed about trust, and what I changed">
+          <ShowcaseText>
+            I ran usability tests to get qualitative feedback on showing AI recommendations to users:
+            whether they understood them, trusted them, and would work them into their day.
+          </ShowcaseText>
+          <ShowcaseNotes glass level={3} items={TEST_SETUP} columns={3} />
+          <ShowcaseHeading title="What people asked before they’d apply one" />
+          <ShowcaseRows items={TEST_FINDINGS} />
+          <ShowcaseHeading title="What I changed">
+            The detail view now names the campaign, ad group and product (UPC) each recommendation
+            applies to, and shows how ROAS would change if it’s applied.
+          </ShowcaseHeading>
+        </CaseStudySection>
+
+        {/* 05 · Final design */}
+        <CaseStudySection num="05" label="Final design" title="The final card, its detail view and the pages it appears on">
+          <ShowcaseSplit
+            even
+            text={
+              <>
+                <h3 className="sc-heading__title">The recommendation card</h3>
+                <ShowcaseNotes items={CARD_POINTS} />
+              </>
+            }
+            media={
+              <ShowcaseImage
+                look="cutout"
+                src={`${ASSETS}/FinalCard.png`}
+                size={[960, 740]}
+                maxWidth={400}
+                alt="The final recommendation card: headline, rationale, suggested bid, win rate and ROAS, estimated impact, and Apply"
+              />
+            }
+          />
+          <ShowcaseHeading title="The homepage shows what to do first">
+            Top recommendations sit on the homepage. From there, a recommendation center groups all
+            of them by campaign, and settings control how they appear.
+          </ShowcaseHeading>
+          <ShowcaseVideo
+            src={`${ASSETS}/HomepageDemo.mp4`}
+            label="Final design walkthrough: recommendations on the homepage, the recommendation center, and settings"
+            caption="The homepage, recommendation center and settings."
+          />
+          <ShowcaseSplit
+            even
+            text={
+              <>
+                <h3 className="sc-heading__title">The detail view makes the full case</h3>
+                <ShowcaseNotes items={DETAIL_POINTS} />
+              </>
+            }
+            media={
+              <ShowcaseImage
+                look="cutout"
+                src={`${ASSETS}/FinalDetail.png`}
+                size={[960, 1436]}
+                maxWidth={320}
+                alt="The detail view: campaign and ad group path, current and suggested bid, expected impact, effect on ROAS, and how the AI made the recommendation"
+              />
+            }
+          />
+          <ShowcaseHeading title="Recommendations appear where the work happens">
+            The campaigns list flags which campaigns have recommendations, each campaign gets its own
+            tab, and the ad group page shows one right above the bid table it would change.
+          </ShowcaseHeading>
+          <ShowcaseVideo
+            src={`${ASSETS}/CampaignAdGroupDemo.mp4`}
+            label="Final design walkthrough: the campaigns list, a campaign’s Recommendations tab, and an in-line recommendation on the ad group page"
+            caption="The campaigns page redesign is the Ad Platform & Experiences team’s. I designed the recommendations in it."
+          />
+        </CaseStudySection>
+
+        {/* 06 · Control */}
+        <CaseStudySection num="06" label="Control" title="How people adjust, confirm and undo a recommendation">
+          <ShowcaseText>
+            The third question from testing. People wanted to adjust values, confirm first, or apply
+            only some. So I designed modify, confirm and undo, a clear message when a change fails,
+            and a setting to review every recommendation before it applies.
+          </ShowcaseText>
+          <ShowcaseRow columns={3}>
+            {STATES.map((state) => (
+              <ShowcaseStage key={state.label} {...state} />
             ))}
+          </ShowcaseRow>
+          <ShowcaseHeading title="Where control lives in the structure">
+            The information architecture, with the parts that keep people in control in blue.
+          </ShowcaseHeading>
+          <div className="kap-tree">
+            <p className="sc-glass kap-tree__root">KAP insight automation</p>
+            <ul className="kap-tree__branches">
+              {STRUCTURE.map((group) => (
+                <li key={group.title}>
+                  <h4 className="sc-glass">{group.title}</h4>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item.text} data-control={item.control || undefined}>
+                        {item.text}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </div>
         </CaseStudySection>
 
-        {/* 03 · Workshops + ideation */}
-        <CaseStudySection
-          num="03"
-          label="No chatbot yet"
-          title="Choosing Recommendations Before an Assistant"
-        >
-          <p className="mb-4">
-            In cross-functional workshops with product, engineering and data science, we chose
-            individual recommendations over a conversational assistant. The assistant was
-            flashier, but recommendations with clear estimated impact were the smallest thing
-            that could prove advertisers would trust AI output at all.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            src="/8451Assets/Collaboration.png"
-            alt="Workshop boards - value matrix and ranked ideas"
-            className="max-w-[640px]"
-          />
-          <p className="mb-4">
-            Before any screens, I mapped the information architecture. Trust is also what
-            happens when a suggestion is wrong, so history, undo and recovery were structural
-            rather than an afterthought.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            rounded={false}
-            src="/8451Assets/InformationArchitecture.png"
-            alt="KAP insight automation information architecture"
-            className="max-w-[720px]"
-            zoomable
-          />
-          <p className="mb-4">
-            I iterated on the homepage, campaigns page and recommendation center across many
-            versions. Engineers and data scientists pressure-tested feasibility on the boards,
-            and every concept was checked against Meridian.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            src="/8451Assets/AlignmentIdeation.png"
-            alt="Iteration boards for homepage, campaigns page, and recommendation center with engineering and data science feedback"
-            zoomable
-          />
-        </CaseStudySection>
-
-        {/* 04 · Usability testing */}
-        <CaseStudySection
-          num="04"
-          label="Show me the impact"
-          title="Testing AI Recommendation Concepts with 6 KAP Users"
-        >
-          <p className="mb-4">
-            I carried two concepts into testing: a recommendation card and its view
-            recommendation modal, shown here in the exact versions participants reacted to.
-          </p>
-          <VideoCarousel
-            items={[
-              {
-                id: 1,
-                image: '/8451Assets/OldRecommendation.svg',
-                title: 'The recommendation card concept tested with users',
-              },
-              {
-                id: 2,
-                image: '/8451Assets/OldViewRecommendation.svg',
-                title: 'The view recommendation concept tested with users',
-              },
-            ]}
-          />
-          <p className="mb-4">
-            Moderated, think-aloud sessions with 6 internal KAP users on understanding, trust
-            and actionability. Each 30-minute session built up from a single card to the
-            homepage and recommendation center.
-          </p>
-          <CaseStudyCallout>
-            I went in asking where AI recommendations should appear. Testing taught me the
-            harder question was what a recommendation has to carry before anyone will act on it.
-          </CaseStudyCallout>
-          <p className="mb-4">Five findings reshaped the design, and the first one governs the rest.</p>
-          <div className="grid md:grid-cols-2 gap-2">
-            {USABILITY_FINDINGS.map((finding) => (
-              <CaseStudyCard key={finding.title} className="h-full">
-                <div className="w-9 h-9 rounded-[10px] bg-[var(--csa)]/10 flex items-center justify-center mb-3">
-                  <finding.icon className="w-5 h-5 text-[var(--csa)]" />
-                </div>
-                <h4>{finding.title}</h4>
-                <p className="mt-1 mb-3">{finding.body}</p>
-                <p className="border-l-2 border-[var(--csa)] pl-3 italic text-neutral-500">
-                  "{finding.quote}"
-                </p>
-              </CaseStudyCard>
+        {/* 07 · Design system */}
+        <CaseStudySection num="07" label="Design system" title="The component library I proposed for recommendations">
+          <ShowcaseText>
+            Recommendations had to work on every page, so I proposed a component library built on
+            Meridian, 84.51°’s design system. Each component has loading, success, failure, undo and
+            recovery states, so undo and recovery work the same on every page.
+          </ShowcaseText>
+          <div className="kap-components">
+            {CARD_STATES.map((card) => (
+              <ShowcaseImage
+                key={card.label}
+                look="cutout"
+                src={card.src}
+                size={card.size}
+                alt={card.alt}
+                caption={card.label}
+              />
             ))}
           </div>
-        </CaseStudySection>
-
-        {/* 05 · Final designs + design system */}
-        <CaseStudySection
-          num="05"
-          label="Questions answered"
-          title="Recommendations at Every Entry Point"
-        >
-          <p className="mb-4">
-            The tested concept said, in effect, "increase your bid to $3.50." Participants
-            answered with questions: on which campaign, why, what happens if I do, can I undo
-            it. The final card is those questions answered.
-          </p>
-          <VideoCarousel
-            items={[
-              {
-                id: 1,
-                image: '/8451Assets/RecommendationExample.svg',
-                title: 'The recommendation card',
-              },
-              {
-                id: 2,
-                image: '/8451Assets/ViewRecommendationExample.svg',
-                title: 'The view recommendation modal',
-              },
-            ]}
-          />
-          <div className="grid md:grid-cols-2 gap-2 mt-10">
-            {CARD_PRINCIPLES.map((item) => (
-              <CaseStudyCard key={item.title} className="h-full">
-                <h4>{item.title}</h4>
-                <p className="mt-1">{item.body}</p>
-              </CaseStudyCard>
-            ))}
-          </div>
-          <p className="mb-4">
-            The same card does a different job in each place. The homepage queue turns a screen
-            people skipped into where optimization starts.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            rounded={false}
-            src="/8451Assets/HomepageDemo.mp4"
-            type="video"
-            className="shadow-[0_12px_32px_-16px_rgba(0,0,0,0.18)]"
-          />
-          <p className="mb-4">
-            Inside campaigns and ad groups, inline recommendations surface at the exact row they
-            apply to, down to the UPC. I designed these future-state pages with the Ad Platform
-            & Experiences team so the components matched where the platform is heading.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            rounded={false}
-            src="/8451Assets/CampaignAdGroupDemo.mp4"
-            type="video"
-            className="shadow-[0_12px_32px_-16px_rgba(0,0,0,0.18)]"
-          />
-          <p className="mb-4">
-            I documented the patterns in Meridian, each with states for loading, undo, recover
-            and failure. The useful part is the behaviour it encodes, now a starting point for
-            other teams at 84.51°.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            src="/8451Assets/Meridian.svg"
-            alt="Meridian design system - AI recommendations component library"
-            zoomable
+          <ShowcaseSplit
+            flip
+            align="start"
+            text={
+              <ShowcaseImage
+                look="cutout"
+                src={`${ASSETS}/MeridianToasts.webp`}
+                size={[1130, 564]}
+                alt="Toasts for failed, applied and dismissed recommendations"
+                caption="Toasts for failed, applied and dismissed."
+              />
+            }
+            media={
+              <ShowcaseImage
+                src={`${ASSETS}/MeridianMessagesSpinner.webp`}
+                size={[2468, 728]}
+                alt="In-line recommendation messages: ready, loading and failed to apply"
+                caption="In-line messages: ready, loading and failed."
+              />
+            }
           />
         </CaseStudySection>
 
-        {/* 06 · Future planning */}
-        <CaseStudySection
-          num="06"
-          label="After I left"
-          title="Visualizing the Future State of Recommendations"
-        >
-          <p className="mb-4">
-            I closed the internship by mapping what these patterns unlock: prove recommendations
-            first, then grow into personalisation and a conversational assistant.
-          </p>
-          <VideoCarousel
-            items={[
-              {
-                id: 1,
-                image: '/8451Assets/CampaignPlanning.svg',
-                title: 'Planning recommendations woven into campaign creation',
-              },
-              {
-                id: 2,
-                image: '/8451Assets/AdGroupPlanning.png',
-                title: 'Planning recommendations at the ad group level',
-              },
-              {
-                id: 3,
-                image: '/8451Assets/AdAssistantNotification.png',
-                title: 'Proactive Ad Assistant notifications',
-              },
-              {
-                id: 4,
-                image: '/8451Assets/AdAssistantChat.svg',
-                title: 'Ad Assistant answering performance questions in natural language',
-              },
-            ]}
-          />
-          <p className="mb-4">
-            I proposed an adoption roadmap to phase the work in after I left. The team carried
-            the recommendation MVP into its next phase, using this research as its foundation.
-          </p>
-          <div className="grid md:grid-cols-3 gap-2">
+        {/* 08 · Outcome */}
+        <CaseStudySection num="08" label="Outcome" title="What I handed off, and what comes next">
+          <ShowcaseText>
+            Nothing has shipped, so there are no launch metrics. I handed off the designs as a
+            foundation for AI adoption across 84.51°’s products.
+          </ShowcaseText>
+          <ShowcaseRows items={OWNERSHIP} />
+          <ShowcaseHeading title="The roadmap I proposed" />
+          <ol className="kap-roadmap">
             {ROADMAP.map((step) => (
-              <CaseStudyCard key={step.when} className="h-full">
-                <p className="cs-tag">{step.when}</p>
-                <h4 className="mt-3">{step.title}</h4>
-                <p className="mt-1">{step.body}</p>
-              </CaseStudyCard>
+              <li key={step.when}>
+                <span>{step.when}</span>
+                <h4>{step.title}</h4>
+                <p>{step.body}</p>
+              </li>
             ))}
+          </ol>
+          <ShowcaseHeading title="Two concepts I designed for the later stage">
+            Recommendations while a campaign is being set up, and an Ad Assistant that can answer
+            questions about performance.
+          </ShowcaseHeading>
+          <div className="kap-concepts">
+            <ShowcaseImage
+              look="screen"
+              src={`${ASSETS}/ConceptPlanning.webp`}
+              size={[2400, 1834]}
+              alt="Choosing a campaign type during setup, with an AI Planning Recommendations panel beside it showing planning completeness, 3 of 5 applied, and a suggestion to use Product Listing Ads"
+              label="Concept"
+              caption="AI planning recommendations beside campaign setup."
+            />
+            <ShowcaseImage
+              look="cutout"
+              src={`${ASSETS}/ConceptAssistant.png`}
+              size={[1169, 2202]}
+              maxWidth={260}
+              alt="The Ad Assistant answering how the Summer Sale campaign is doing, with a recommended action"
+              label="Concept"
+              caption="The Ad Assistant, with campaign context."
+            />
           </div>
         </CaseStudySection>
 
-        {/* 07 · Reflection */}
-        <CaseStudySection
-          num="07"
-          label="Designing for trust"
-          title="What This Summer Taught Me"
-        >
-          <CaseStudyPoints items={REFLECTIONS} />
-          <p className="mb-4">
-            What I am proudest of is that the work outlives the internship: the recommendation
-            MVP moved into its next phase on my research, and the patterns live in Meridian for
-            other designers to push further.
-          </p>
-          <CaseStudyFigure
-            bordered={false}
-            src="/8451Assets/InternGroup.jpg"
-            alt="The 84.51° intern class at the Cincinnati office"
-            className="max-w-[640px]"
+        {/* 09 · Reflection */}
+        <CaseStudySection num="09" label="Reflection" title="What I learned, and what I’d do next">
+          <ShowcaseSplit
+            even
+            align="start"
+            text={
+              <div className="kap-reflection">
+                <ShowcaseText>
+                  Coming into this internship, I was focused on how AI could improve the way
+                  advertisers interact with campaign data. Over time, I realized that the more
+                  challenging part of designing for AI was understanding what people needed to feel
+                  confident in its recommendations.
+                </ShowcaseText>
+                <ShowcaseText>
+                  Working alongside engineering and data science taught me that many of the most
+                  important design decisions happen outside of Figma. Asking questions, understanding
+                  technical limitations, and learning from different perspectives helped me become
+                  more intentional about what I designed and why.
+                </ShowcaseText>
+                <ShowcaseText>
+                  Although the designs have yet to ship, I’m proud to have contributed a foundation
+                  for future AI experiences at 84.51°. Given more time, I would love to validate the
+                  designs with external advertisers and better understand how they influence real
+                  campaign decisions.
+                </ShowcaseText>
+              </div>
+            }
+            media={
+              <ShowcaseImage
+                look="screen"
+                src={`${ASSETS}/InternGroup.jpg`}
+                size={[1800, 1632]}
+                alt="The 84.51° intern class at the Cincinnati office"
+              />
+            }
           />
         </CaseStudySection>
       </CaseStudyLayout>

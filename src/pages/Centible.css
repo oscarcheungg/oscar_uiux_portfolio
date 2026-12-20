@@ -1,0 +1,35 @@
+/* ── Centible ──────────────────────────────────────────────────────────────
+   Page-only pieces. Everything else comes from case-study-showcase.css. */
+
+.ce-contributions {
+  margin-top: 24px;
+}
+
+/* The question sits above the paragraph that explains it. */
+.cs-page--showcase[data-accent='centible'] .sc-split .sc-statement + .sc-text {
+  margin-top: 24px;
+}
+
+/* A sketch follows the paragraph it belongs to. They are scans on white, so
+   lights-off gives them a soft edge instead of a hard rectangle. */
+.ce-sketch {
+  margin-top: 32px;
+}
+
+html[data-theme='dark'] .ce-sketch .sc-figure__media > img {
+  border-radius: 12px;
+}
+
+.ce-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* A cutout phone in a row behaves like a recorded one. */
+.cs-page--showcase[data-accent='centible'] .sc-phone > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

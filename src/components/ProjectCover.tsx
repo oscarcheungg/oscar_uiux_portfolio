@@ -18,6 +18,9 @@ export interface ProjectCoverArt {
   screenPair?: { top: string; bottom: string };
   /* Landscape artwork (a website rather than a phone) — sized by width. */
   wide?: boolean;
+  /* The screen's own size and corner radius, as drawn in Figma. The glass edge
+     around it is measured against these. */
+  frame: { w: number; h: number; r: number };
   /* Flat tint the tile shifts to on hover, behind the painted ground. */
   tint: string;
   /* Any CSS background — gradient or image — the screens sit on. */
@@ -29,6 +32,7 @@ export const COVERS: Record<string, ProjectCoverArt> = {
     client: '84.51°',
     meta: 'Internship 2026',
     screen: '/8451NewCover.svg',
+    frame: { w: 1512, h: 949, r: 30 },
     wide: true,
     tint: '#DCE6F2',
     art: "url('/covers/8451.jpg') center/cover",
@@ -37,6 +41,7 @@ export const COVERS: Record<string, ProjectCoverArt> = {
     client: 'Wigo',
     meta: 'Mobile 2026',
     screen: '/wigoNewCover.svg',
+    frame: { w: 393, h: 857, r: 45 },
     tint: '#E1E7F1',
     /* A watercolour lake: sky, hills and two sailboats. */
     art: "url('/covers/wigo.jpg') center/cover",
@@ -45,13 +50,15 @@ export const COVERS: Record<string, ProjectCoverArt> = {
     client: 'Centible',
     meta: 'iOS 2025',
     screen: '/centibleNewCover.svg',
+    frame: { w: 393, h: 857, r: 50 },
     tint: '#F2DCE5',
     art: "url('/covers/centible.jpg') center/cover",
   },
   spotify: {
     client: 'Spotify',
-    meta: 'Concept 2025',
+    meta: 'Concept 2026',
     screenPair: { top: '/spotifyBottomHalf.svg', bottom: '/spotifyTopHalf.svg' },
+    frame: { w: 393, h: 847.232, r: 57.892 },
     tint: '#D7EEF3',
     art: "url('/covers/spotify.jpg') center/cover",
   },
@@ -59,6 +66,7 @@ export const COVERS: Record<string, ProjectCoverArt> = {
     client: 'Bite',
     meta: 'Mobile 2025',
     screen: '/biteNewCover.svg',
+    frame: { w: 393, h: 847.232, r: 50 },
     tint: '#D9ECFA',
     art: "url('/covers/bite.jpg') center/cover",
   },
@@ -66,6 +74,7 @@ export const COVERS: Record<string, ProjectCoverArt> = {
     client: 'Golden Dragon',
     meta: 'Website 2025',
     screen: '/gdNewCover.svg',
+    frame: { w: 1280, h: 832, r: 50 },
     wide: true,
     tint: '#F6E6D2',
     art: "url('/covers/goldendragon.jpg') center/cover",
@@ -93,10 +102,56 @@ export function ProjectTags({ meta, className = '' }: { meta: string; className?
   );
 }
 
-/* drop-shadow rather than box-shadow, so it follows the screen's own rounded
-   corners instead of the image's bounding box. */
-const SCREEN_SHADOW =
-  'drop-shadow(0 1px 1px rgba(23,23,23,0.12)) drop-shadow(0 4px 10px rgba(23,23,23,0.07))';
+/* Each screen sits in a liquid-glass edge, the same one as in the Figma
+   covers: a see-through rim, 10 units wide on the screen's own scale, that
+   blurs the painted ground behind it. The rim is a box around the screen, so
+   it keeps its proportion at any size. Styles are `.cover-glass` in
+   index.css. */
+const RIM = 10;
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+
+function GlassScreen({
+  src,
+  alt,
+  frame,
+  className = '',
+  decorative = false,
+}: {
+  src: string;
+  alt: string;
+  frame: ProjectCoverArt['frame'];
+  className?: string;
+  decorative?: boolean;
+}) {
+  const W = frame.w + RIM * 2;
+  const H = frame.h + RIM * 2;
+
+  return (
+    <span
+      className={`cover-glass ${className}`}
+      style={{
+        aspectRatio: `${W} / ${H}`,
+        borderRadius: `${pct(frame.r + RIM, W)} / ${pct(frame.r + RIM, H)}`,
+      }}
+    >
+      <img
+        src={src}
+        alt={decorative ? '' : alt}
+        aria-hidden={decorative || undefined}
+        className="cover-glass__screen"
+        style={{
+          left: pct(RIM, W),
+          top: pct(RIM, H),
+          width: pct(frame.w, W),
+          height: pct(frame.h, H),
+          borderRadius: `${pct(frame.r, frame.w)} / ${pct(frame.r, frame.h)}`,
+        }}
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  );
+}
 
 interface ProjectCoverProps {
   cover: ProjectCoverArt;
@@ -144,22 +199,18 @@ export function ProjectCover({
         style={tint}
       >
         {art}
-        <img
+        <GlassScreen
           src={cover.screenPair.top}
           alt={alt}
-          style={{ filter: SCREEN_SHADOW }}
-          className={`absolute right-[8%] bottom-[52%] w-[46%] rounded-[6%] z-10 ${liftClass}`}
-          loading="lazy"
-          decoding="async"
+          frame={cover.frame}
+          className={`!absolute right-[8%] bottom-[52%] w-[46%] z-10 ${liftClass}`}
         />
-        <img
+        <GlassScreen
           src={cover.screenPair.bottom}
           alt=""
-          aria-hidden="true"
-          style={{ filter: SCREEN_SHADOW }}
-          className={`absolute left-[7%] top-[50%] w-[46%] rounded-[6%] z-10 ${liftClass}`}
-          loading="lazy"
-          decoding="async"
+          decorative
+          frame={cover.frame}
+          className={`!absolute left-[7%] top-[50%] w-[46%] z-10 ${liftClass}`}
         />
       </div>
     );
@@ -172,14 +223,12 @@ export function ProjectCover({
       style={tint}
     >
       {art}
-      <img
-        src={cover.screen}
+      <GlassScreen
+        src={cover.screen!}
         alt={alt}
-        /* relative keeps the screen above the painted ground */
-        className={`relative ${liftClass} ${cover.wide ? 'w-[86%] h-auto' : 'h-[84%] w-auto'}`}
-        style={{ filter: SCREEN_SHADOW }}
-        loading="lazy"
-        decoding="async"
+        frame={cover.frame}
+        /* the edge keeps the screen above the painted ground */
+        className={`${liftClass} ${cover.wide ? 'w-[86%]' : 'h-[84%]'}`}
       />
     </div>
   );

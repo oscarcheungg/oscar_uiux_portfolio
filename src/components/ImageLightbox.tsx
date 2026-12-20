@@ -51,6 +51,9 @@ export function ImageLightbox({ root }: { root: RefObject<HTMLElement> }) {
   const reduce = useReducedMotion();
 
   const open = useCallback((img: HTMLImageElement) => {
+    // A phone has no room to enlarge into: an image is already the width of
+    // the screen. Wide ones scroll sideways there instead (ShowcaseImage).
+    if (window.matchMedia('(max-width: 640px)').matches) return;
     const from = boxOf(img);
     if (!from.width || !from.height) return;
     setViewing({

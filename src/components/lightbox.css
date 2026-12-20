@@ -38,6 +38,22 @@ img[data-zoom-ready] {
   transform: scale(1.01);
 }
 
+/* Phones: the viewer is off (there is no room to enlarge into), so nothing
+   should promise it. */
+@media (max-width: 640px) {
+  [data-zoom-frame]::after {
+    display: none;
+  }
+
+  [data-zoom-frame]:hover > img[data-zoom-ready] {
+    transform: none;
+  }
+
+  img[data-zoom-ready] {
+    cursor: auto;
+  }
+}
+
 img[data-zoom-ready]:focus-visible {
   outline: 2px solid #0d99ff;
   outline-offset: 2px;

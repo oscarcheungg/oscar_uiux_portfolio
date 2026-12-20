@@ -2,9 +2,9 @@ import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isPlainClick, navigateWithTransition } from '../lib/pageTransition';
 import { usePrefs } from '../lib/prefs';
+import { CAN_HOVER, HANDHELD, PHONE, useMediaQuery } from '../lib/useMediaQuery';
 import { TopBar } from '../components/TopBar';
 import { PROFILE, WORK } from '../home/config';
-import { Signature } from '../components/Signature';
 import { RoleLine } from '../home/RoleLine';
 import { WorkPeek, useWorkPeek } from '../home/WorkPeek';
 import { Ocean } from '../home/Ocean';
@@ -84,6 +84,32 @@ function Fold({
 }
 
 
+/* My photo. Hovered, it gets the same Figma-style selection as "Product
+   Designer" in the role line (see RoleLine): a blue frame, four handles
+   popping in one after another, and a badge with the photo's real size. */
+function Portrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState('96 × 96');
+
+  const measure = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setSize(`${Math.round(r.width)} × ${Math.round(r.height)}`);
+  };
+
+  return (
+    <div ref={ref} className="portrait" onMouseEnter={measure}>
+      <img className="home__photo" src="/home/profile-film.jpg" alt="Oscar Cheung" width={96} height={96} />
+      <span className="role__frame" aria-hidden="true">
+        <i className="role__handle" style={{ '--n': 0 } as CSSProperties} />
+        <i className="role__handle" style={{ '--n': 1 } as CSSProperties} />
+        <i className="role__handle" style={{ '--n': 2 } as CSSProperties} />
+        <i className="role__handle" style={{ '--n': 3 } as CSSProperties} />
+        <span className="role__size">{size}</span>
+      </span>
+    </div>
+  );
+}
+
 /* Would the left column fit in the window with these sections open? Lays
    the column out once, without transitions and at its natural height, in
    the proposed state, reads its height, and puts everything back — all
@@ -115,11 +141,21 @@ export function Home() {
   const { peek, show: showPeek, hide: hidePeek } = useWorkPeek();
   const navigate = useNavigate();
   useLockedPage();
+  /* The pond needs room: the koi swim beside the column. On a phone the
+     column is the whole screen, so they would swim through the text. The
+     hover previews on the two links need a pointer, and one of them is a
+     half-megabyte clip. */
+  const phone = useMediaQuery(PHONE);
+  const canHover = useMediaQuery(CAN_HOVER);
 
   /* Which index sections are open. Both can be, when the window is tall
      enough to show everything at its real size; when it isn't, opening one
      closes the other rather than shrinking text or letting the page scroll. */
-  const [openFolds, setOpenFolds] = useState<Record<string, boolean>>({});
+  /* A phone can't hover, so there is no preview card to tease the work: the
+     list starts open there, one tap closer to a case study. */
+  const [openFolds, setOpenFolds] = useState<Record<string, boolean>>(() => ({
+    'selected-work': window.matchMedia(HANDHELD).matches,
+  }));
   const lastOpened = useRef<string | null>(null);
   const toggleFold = (id: string) => {
     const opening = !openFolds[id];
@@ -150,14 +186,11 @@ export function Home() {
 
   return (
     <div className="home" id="top" data-theme={lights ? 'light' : 'dark'}>
-      <Ocean night={!lights} sound={sound} />
+      {!phone && <Ocean night={!lights} sound={sound} />}
       <TopBar />
 
       <aside className="home__side" ref={side}>
-        <div className="portrait">
-          <img className="home__photo" src="/home/profile-sofa.jpg" alt="Oscar Cheung" width={96} height={96} />
-          <Signature className="signature" maskId="signature-ink" />
-        </div>
+        <Portrait />
 
         <section className="intro" aria-label="About me">
           <div className="intro__identity">
@@ -170,16 +203,20 @@ export function Home() {
               Currently, growing a design community with{' '}
               <a className="intro__link" href="https://www.figma.com" target="_blank" rel="noreferrer">
                 @Figma
-                <span className="intro__preview" aria-hidden="true">
-                  <img src="/home/figvid.webp" alt="" width={640} height={480} />
-                </span>
+                {canHover && (
+                  <span className="intro__preview" aria-hidden="true">
+                    <img src="/home/figvid.webp" alt="" width={640} height={480} />
+                  </span>
+                )}
               </a>
               , and studying computer science and information science{' '}
               <a className="intro__link" href="https://www.unc.edu" target="_blank" rel="noreferrer">
                 @UNC-Chapel Hill.
-                <span className="intro__preview intro__preview--logo" aria-hidden="true">
-                  <img src="/home/unc-nc.png" alt="" width={300} height={235} />
-                </span>
+                {canHover && (
+                  <span className="intro__preview intro__preview--logo" aria-hidden="true">
+                    <img src="/home/unc-nc.png" alt="" width={300} height={235} />
+                  </span>
+                )}
               </a>
             </p>
           </div>

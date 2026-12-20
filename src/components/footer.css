@@ -97,15 +97,55 @@ html[data-theme='dark'] .site-footer__links a {
   border-radius: 2px;
 }
 
+/* Phones: a plain footer. No water and no fish (Footer.tsx leaves the pond
+   out), just the copyright and links under a hairline, on the page. */
 @media (max-width: 640px) {
   .site-footer {
-    height: 160px;
+    height: auto;
+    overflow: visible;
+    border-top: 1px solid rgba(15, 13, 13, 0.08);
+    color: #7a7a7a;
+  }
+
+  html[data-theme='dark'] .site-footer {
+    border-top-color: rgba(255, 255, 255, 0.1);
+    color: #8c8c8c;
   }
 
   .site-footer__bar {
-    left: 16px;
-    right: 16px;
-    bottom: 18px;
+    position: static;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 24px 16px calc(28px + env(safe-area-inset-bottom));
+    pointer-events: auto;
+  }
+
+  .site-footer__links {
+    gap: 4px 24px;
+  }
+
+  .site-footer__links a {
+    color: #171717;
+    text-decoration-color: rgba(23, 23, 23, 0.25);
+    text-align: left;
+  }
+
+  html[data-theme='dark'] .site-footer__links a {
+    color: #ededed;
+    text-decoration-color: rgba(237, 237, 237, 0.3);
+  }
+}
+
+/* Tablets keep the water, but the koi stay in the top of it, clear of the
+   copyright and links. */
+@media (min-width: 641px) and (hover: none) {
+  .site-footer {
+    height: 200px;
+  }
+
+  .site-footer__pond {
+    height: calc(100% - 64px);
   }
 }
 
@@ -113,7 +153,9 @@ html[data-theme='dark'] .site-footer__links a {
 @media (pointer: coarse) {
   .site-footer__links a {
     display: inline-block;
+    min-width: 44px;
     padding: 12px 8px;
     margin: -12px -8px;
+    text-align: center;
   }
 }

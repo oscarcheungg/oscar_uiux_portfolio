@@ -239,51 +239,32 @@ html[data-theme='dark'] .site-top {
   padding: var(--space-top) 0 var(--space-page) var(--space-page);
 }
 
-/* The photo, with my name written beside it on hover (see Signature). The
-   name overlaps the photo's lower-right corner, as in the v2 design. */
+/* The photo. Hovered, a Figma selection lands on it, the same one the role
+   line's "Product Designer" gets (.role__frame, further down). */
 .portrait {
   position: relative;
   width: 96px;
   height: 96px;
 }
 
-.signature {
-  position: absolute;
-  top: 66px;
-  left: 80px;
-  width: 111px;
-  height: 37px;
-  overflow: visible;
-  pointer-events: none;
-  filter: var(--icon);
-  opacity: 0;
-  transition: opacity 0.3s;
+.portrait .role__frame {
+  inset: -3px;
 }
 
-/* Each stroke of the mask starts undrawn (its one dash pushed off the end)
-   and is drawn in when the photo is hovered, after the strokes before it. */
-.signature path {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 0s 0.3s;
-}
-
-/* While the photo is hovered, write the name. Leaving fades it out, then
-   resets the strokes once the fade is done. */
-.portrait:hover .signature {
+.portrait:hover .role__frame {
   opacity: 1;
-  transition: opacity 0s;
+  scale: 1;
 }
 
-.portrait:hover .signature path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--duration) cubic-bezier(0.3, 0, 0.6, 1) var(--delay);
+.portrait:hover .role__handle {
+  scale: 1;
+  transition-delay: calc(0.08s + var(--n) * 0.05s);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .portrait:hover .signature path {
-    transition: none;
-  }
+.portrait:hover .role__size {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.22s;
 }
 
 .home__photo {
@@ -315,23 +296,12 @@ html[data-theme='dark'] .site-top {
 }
 
 /* ── role line: "Product Designer & Engineer" (see RoleLine.tsx) ─────────
-   Each role carries a faint dotted underline to say it can be hovered. */
+   Plain text, with nothing to say it can be hovered: an easter egg. */
 .role {
   position: relative;
   display: inline-block;
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, var(--role) 70%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
   outline: none;
-  transition:
-    color 0.25s,
-    text-decoration-color 0.25s;
-}
-
-.role:hover,
-.role:focus-visible {
-  text-decoration-color: transparent;
+  transition: color 0.25s;
 }
 
 /* Product Designer: a Figma selection lands on the words. */
@@ -428,17 +398,6 @@ html[data-theme='dark'] .site-top {
 .role__code-text {
   position: absolute;
   inset: 0;
-  /* An underline doesn't reach into an inline-block, so the visible word
-     draws its own — the same dotted hint as Product Designer. */
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, var(--role) 70%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: text-decoration-color 0.25s;
-}
-
-.role--engineer:hover .role__code-text {
-  text-decoration-color: transparent;
 }
 
 /* The brackets take no room until hovered, then slide open around it. */
@@ -1496,13 +1455,70 @@ a.index__row:hover .index__name {
 /* Touch screens: a taller tap area for each row and fingertip-sized icon
    links, without spreading the rows apart. */
 @media (pointer: coarse) {
+  /* Each project is a full-width row a thumb can hit. The rows carry the
+     spacing themselves, so the list's own gap goes. */
+  .index__list {
+    gap: 0;
+    padding-top: 4px;
+  }
+
+  .index__list > li {
+    display: flex;
+  }
+
   .index__row {
-    padding: 5px 0;
-    margin: -5px 0;
+    flex: 1;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .index__list:has(a.index__row:hover, a.index__row:focus-visible) .index__row:not(:hover, :focus-visible) {
+    opacity: 1;
+  }
+
+  .fold__toggle {
+    min-height: 44px;
+  }
+
+  .home__toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .local-time {
+    min-height: 40px;
+  }
+
+  .chip {
+    min-height: 44px;
   }
 
   .chip--icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Stacked layout: each section's bubble spans the column, so its right edge
+   sits as far from the screen as its left. */
+@media (max-width: 1023px) {
+  .fold {
+    width: auto;
+    max-width: none;
+  }
+
+  .fold__toggle {
+    width: 100%;
+  }
+}
+
+/* No hover: what it used to reveal, the year beside each project, is
+   simply there. */
+@media (hover: none) {
+  .index__year {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 1;
+    translate: 0 0;
   }
 }

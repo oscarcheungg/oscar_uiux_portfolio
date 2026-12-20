@@ -31,9 +31,9 @@ export interface WorkItem {
 
 export const WORK: WorkItem[] = [
   { slug: '8451', link: '/8451', title: 'AI recommendations for the Kroger ad platform', blurb: 'AI ad recommendations', kind: 'Internship', year: '2026', cover: COVERS['8451'] },
-  { slug: 'wigo', link: '/wigo', title: 'Turning group chats into plans everyone agrees on', blurb: 'Group plans, made easy', kind: 'Mobile', year: '2026', cover: COVERS['wigo'] },
+  { slug: 'spotify', link: '/spotify', title: 'Saving a song to a playlist in one tap', blurb: 'One-tap playlist saving', kind: 'Concept', year: '2026', cover: COVERS['spotify'] },
   { slug: 'centible', link: '/centible', title: 'Budgeting for students on unpredictable income', blurb: 'Student budgeting', kind: 'iOS', year: '2025', cover: COVERS['centible'] },
-  { slug: 'spotify', link: '/spotify', title: 'Saving a song to a playlist in one tap', blurb: 'One-tap playlist saving', kind: 'Concept', year: '2025', cover: COVERS['spotify'] },
+  { slug: 'wigo', link: '/wigo', title: 'Turning group chats into plans everyone agrees on', blurb: 'Group plans, made easy', kind: 'Mobile', year: '2026', cover: COVERS['wigo'] },
   { slug: 'bite', link: '/bite', title: 'Deciding what to eat, not just where', blurb: 'Deciding what to eat', kind: 'Mobile', year: '2025', cover: COVERS['bite'] },
   { slug: 'goldendragon', link: '/goldendragon', title: "A new website for my parents' restaurant", blurb: 'Family restaurant website', kind: 'Website', year: '2025', cover: COVERS['goldendragon'] },
 ];

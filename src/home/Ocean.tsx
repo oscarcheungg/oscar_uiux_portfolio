@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { AsciiOcean } from '../vendor/ascii-sharks/react';
 import type { SharkSpec } from '../vendor/ascii-sharks';
+import { useKoiLine } from '../components/KoiLine';
 import { play } from './sound';
 import './ocean.css';
 
@@ -8,10 +9,11 @@ import './ocean.css';
    everything, among small schools of fry drifting on the current. The koi
    wander over to look at the pointer. Click the water and it's feeding time:
    rings ripple out from the spot with a soft drop sound (when sound is on),
-   the fry scatter, and the koi hurry over. Clicks on links and buttons are
-   left alone. It follows the lights switch: light ink koi on the white page,
-   a dark night pond with the lights off. Behind the left column it fades to
-   a faint layer so the text stays easy to read.
+   the fry scatter and the koi hurry over. Click a koi itself and it says
+   something (see KoiLine). Clicks on links and buttons are left alone. It follows the
+   lights switch: light ink koi on the white page, a dark night pond with
+   the lights off. Behind the left column it fades to a faint layer so the
+   text stays easy to read.
 
    Built on ascii-sharks by drewdi (MIT), vendored in src/vendor/ascii-sharks
    with a light theme, koi (shapes, patterns, calm behaviour), ripples and
@@ -44,25 +46,31 @@ export function Ocean({ night = false, sound = true }: { night?: boolean; sound?
   // setting through a ref.
   const soundOn = useRef(sound);
   soundOn.current = sound;
+  const { speak, layer } = useKoiLine();
 
   return (
-    <div className="ocean" data-theme={theme} aria-hidden="true">
-      {/* A new engine per theme: the renderer's palette is fixed for its life. */}
-      <AsciiOcean
-        key={theme}
-        className="ocean__canvas"
-        sharks={KOI}
-        options={{
-          theme,
-          transparent: true,
-          cellWidth: 8,
-          fishCount: FRY,
-          canSplash: (e) => !(e.target as Element | null)?.closest?.(INTERACTIVE),
-          onSplash: () => {
-            if (soundOn.current) play('drop');
-          },
-        }}
-      />
-    </div>
+    <>
+      <div className="ocean" data-theme={theme} aria-hidden="true">
+        {/* A new engine per theme: the renderer's palette is fixed for its life. */}
+        <AsciiOcean
+          key={theme}
+          className="ocean__canvas"
+          sharks={KOI}
+          options={{
+            theme,
+            transparent: true,
+            cellWidth: 8,
+            fishCount: FRY,
+            canSplash: (e) => !(e.target as Element | null)?.closest?.(INTERACTIVE),
+            onSplash: (_x, _y, koi) => {
+              if (soundOn.current) play('drop');
+              speak(koi);
+            },
+          }}
+        />
+      </div>
+      {/* Outside the pond's fade, so a bubble is never dimmed with the water. */}
+      {layer}
+    </>
   );
 }

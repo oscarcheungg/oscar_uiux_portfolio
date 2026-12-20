@@ -1,4 +1,4 @@
-<svg width="413" height="868" viewBox="0 0 413 868" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="393" height="847.232" viewBox="10 10 393 847.232" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g clip-path="url(#clip0_6_20065)">
 <rect x="10" y="10" width="393" height="847.232" rx="57.8923" fill="#3A3A3A"/>
 <rect x="10" y="10" width="393" height="847.232" fill="url(#pattern0_6_20065)"/>
@@ -189,7 +189,6 @@
 </g>
 </g>
 </g>
-<rect x="5" y="5" width="403" height="857.232" rx="62.8923" stroke="#EBEBEC" stroke-width="10"/>
 <defs>
 <pattern id="pattern0_6_20065" patternContentUnits="objectBoundingBox" width="1" height="1">
 <use xlink:href="#image0_6_20065" transform="matrix(0.000848896 0 0 0.000393772 0 -0.00402804)"/>

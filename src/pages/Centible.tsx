@@ -1,297 +1,282 @@
-import { Filter, TrendingUp, Lightbulb } from 'lucide-react';
+import { CaseStudyHeader, CaseStudySection, CaseStudyLayout, CaseStudyLink } from '../components/CaseStudy';
 import {
-  CaseStudyHeader,
-  CaseStudySection,
-  CaseStudyFigure,
-  CaseStudyLink,
-  CaseStudyCard,
-  CaseStudyLayout,
-  CaseStudyTLDR,
-  CaseStudyCallout,
-  CaseStudyPoints,
-} from '../components/CaseStudy';
+  ShowcaseText,
+  ShowcaseGlass,
+  ShowcaseImage,
+  ShowcaseSplit,
+  ShowcaseRows,
+  ShowcaseDecision,
+  ShowcaseRow,
+  ShowcaseFlow,
+} from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
+import './Centible.css';
 
-/* Centible, told for a skim: a TL;DR up front, then short sections that each
-   lead with a visual. The screens stay scaled down (560px and 440px) so they
-   read as phones, not banners. */
+/* Centible: one feature, two weeks, a student team. The page is small on
+   purpose. It follows one question ("how much did I spend on food?") from
+   the old filter, through three rounds of sketches, to the tested redesign. */
+
+const ASSETS = '/centibleAssets';
 
 const META = [
-  { label: 'Role', value: 'Product Designer' },
+  { label: 'Role', value: 'Product designer' },
   { label: 'Scope', value: 'Led the transaction\nfiltering redesign' },
   { label: 'Team', value: '1 PM\n2 engineers\n2 designers' },
   { label: 'Timeline', value: '2 weeks' },
-  { label: 'Responsibilities', value: 'User interviews, Interaction design, Prototyping, Usability testing' },
+  { label: 'Platform', value: 'iOS' },
+  { label: 'Research', value: '8 interviews,\n5 usability tests' },
 ];
 
-const IMPACT = [
-  {
-    title: 'Talked to 8 students',
-    body: 'Interviews showed Centible is a check-in tool: students arrive with one question, find the answer and leave.',
-  },
-  {
-    title: 'Split status from category',
-    body: 'Two needs were sharing one menu, so a partial overlay carries status and category chips come forward.',
-  },
-  {
-    title: 'Categories by default',
-    body: 'Categorized transactions became the default, so category chips are there immediately and “All” is one tap away.',
-  },
-  {
-    title: 'Roughly 15% faster',
-    body: 'In task-based tests with 5 students, participants found transactions roughly 15% faster than with the existing filter.',
-  },
+const CONTRIBUTIONS = [
+  { term: 'Research', body: 'Interviewed 8 college students about how they check their money.' },
+  { term: 'Design', body: 'Split transaction status from spending category, and made categories the default view.' },
+  { term: 'Iteration', body: 'Took the filter through three rounds, from an inline header to a partial overlay with chips.' },
+  { term: 'Testing', body: 'Tested with 5 students, who found transactions roughly 15% faster than with the existing filter.' },
 ];
 
 /* What students told me, and the principle each one became. */
-const DESIGN_GOALS = [
+const PRINCIPLES = [
   {
-    finding: 'They arrive with a specific question',
-    insight: 'Make common actions immediate',
-    goal: 'The filters students reach for daily should cost close to nothing to apply',
-    icon: TrendingUp,
+    term: 'They arrive with one question',
+    body: 'Make common actions immediate. The filters students reach for daily should cost close to nothing to apply.',
   },
   {
-    finding: 'Spending is remembered by category',
-    insight: 'Prioritise categories',
-    goal: 'Use the recognisable labels students already use to describe their spending',
-    icon: Filter,
+    term: 'They remember spending by category',
+    body: 'Put categories first, with the labels students already use to describe their spending.',
   },
   {
-    finding: 'More controls is not more control',
-    insight: 'Reveal complexity progressively',
-    goal: 'Keep the less common controls reachable without letting them compete with everyday tasks',
-    icon: Lightbulb,
+    term: 'More controls isn’t more control',
+    body: 'Reveal complexity progressively. Less common controls stay reachable without competing with everyday tasks.',
   },
 ];
 
-const ITERATIONS = [
+const FINAL = [
   {
-    title: 'Iteration 1: Inline filter options',
-    body: 'I started by placing filter options right in the transaction list header, assuming the problem was that filtering was hidden. Testing said otherwise: students did not need easier access to filters, they needed fewer decisions between their question and the answer.',
-    aside: "What didn't work: Cluttered header, limited space, didn't feel like a dedicated filtering experience",
-    media: '/centibleAssets/centibleIterationOne.jpg',
-    alt: 'Inline filter options iteration',
+    src: `${ASSETS}/FinalOverlay.webp`,
+    alt: 'The filter overlay: Categorized, Uncategorized, All, Ignored and Clear all filters, floating over the transaction list',
+    title: 'An overlay that keeps the list in view',
+    caption: 'A partial overlay, not a separate screen. It closes with a tap.',
   },
   {
-    title: 'Iteration 2: Testing the overlay approach',
-    body: 'Testing surfaced two different filtering needs sharing one menu: transaction status and spending category. A partial overlay carries the status layer while keeping the transaction list in view, and choosing a status brings the category chips forward.',
-    aside: 'Key learning: status and category are two different questions and deserve two layers',
-    media: '/centibleAssets/centibleIterationTwo.jpg',
-    alt: 'Overlay filter menu exploration',
-  },
-  {
-    title: 'Iteration 3: Defaulting to categorized transactions',
-    body: 'Because category questions were the dominant use case, I made categorized transactions the default state so the category chips are available immediately. "All" stays one tap away.',
-    aside: 'Key insight: defaulting to categorized exposes category filtering sooner, without claiming a status is a category',
-    media: '/centibleAssets/centibleIterationThree.jpg',
-    alt: 'Categorized filter as default',
-  },
-];
-
-const SOLUTION_SECTIONS = [
-  {
-    title: 'Preserve context while filtering',
-    description:
-      'A partial-height overlay rather than a dedicated screen, so students never lose sight of the transaction list. It dismisses with a tap, which matters when the whole visit lasts a few seconds.',
-    media: '/centibleAssets/filterOverlay.png',
-    type: 'image' as const,
-  },
-  {
-    title: 'Make common categories immediately scannable',
-    description:
-      'High-frequency spending categories sit above the list as removable chips. Answering "how much on food" costs one tap, and combining chips does not mean returning to the menu.',
-    media: '/centibleAssets/categorizedTransactions.png',
-    type: 'image' as const,
-  },
-  {
-    title: 'Keep filter state visible',
-    description:
-      'The active filter stays on screen after the overlay closes, so nobody has to remember why the list changed.',
-    media: '/centibleAssets/centibleDemo.mp4',
-    type: 'video' as const,
-  },
-];
-
-const REFLECTIONS = [
-  {
-    title: 'The best designs match how users actually think',
-    body: 'Students remember spending by category, and separating that from the transaction-status workflow is what made both simple.',
-  },
-  {
-    title: "Showing everything doesn't give users control",
-    body: 'It overwhelms them. Hiding advanced options until needed reduced cognitive load while keeping functionality accessible.',
-  },
-  {
-    title: "I'd observe behaviour before asking about it",
-    body: 'Interviews told me what students said they wanted; watching them complete real financial tasks would have surfaced the friction earlier and saved me an iteration.',
+    src: `${ASSETS}/FinalChips.webp`,
+    alt: 'Category chips for Rent, Groceries and Eating Out above transactions grouped by category',
+    title: 'Categories as chips',
+    caption: 'Common categories sit above the list. Chips combine without going back to the menu.',
   },
 ];
 
 export function Centible() {
   return (
-    <div className="cs-page" data-accent="centible">
+    <div className="cs-page cs-page--showcase" data-accent="centible">
       <CaseStudyLayout>
         <CaseStudyHeader
-          title="Filtering Transactions for Centible"
-          subtitle="A financial tool built with App Team Carolina for college students navigating independent living on unpredictable, fluctuating incomes."
+          title="Centible: redesigning transaction filters around the questions students ask"
+          subtitle="Centible is a budgeting app built by App Team Carolina for college students living on unpredictable incomes. I led the redesign of how they filter their transactions."
           meta={META}
           cover={COVERS['centible']}
-          coverAlt="Filtering Transactions for Centible"
+          coverAlt="Centible’s transactions screen with category chips"
         />
 
-        <CaseStudyTLDR
-          summary={[
-            'Students kept asking a simple question: “How much did I spend on food this week?” Answering it in Centible meant working through filtering options that felt disproportionately complicated.',
-            'Interviews showed students open the app with one question and remember spending by category. I split status from category, made categories the default, and tested the redesign against the existing filter.',
-          ]}
-          impact={IMPACT}
-        />
+        {/* 00 · TL;DR */}
+        <CaseStudySection
+          num="00"
+          label="TL;DR"
+          title="Students had one simple question, and the filter made it complicated to answer"
+        >
+          <div>
+            <h3 className="sc-step__title">What I did</h3>
+            <div className="ce-contributions">
+              <ShowcaseRows glass items={CONTRIBUTIONS} />
+            </div>
+          </div>
+        </CaseStudySection>
 
         {/* 01 · Problem */}
-        <CaseStudySection num="01" label="The food question" title="The Problem With the Existing Filter">
-          <CaseStudyCallout>“How much did I spend on food this week?”</CaseStudyCallout>
-          <p className="mb-4">
-            Students kept asking it, and answering it meant working through filtering options that
-            felt disproportionately complicated for something that simple.
-          </p>
-          <CaseStudyFigure
-            src="/centibleAssets/centibleBefore.png"
-            alt="Existing filter interface showing friction points"
-            className="max-w-[560px]"
+        <CaseStudySection num="01" label="Problem" title="Why a simple question took so many steps">
+          <ShowcaseSplit
+            even
+            text={
+              <>
+                <ShowcaseGlass>“How much did I spend on food this week?”</ShowcaseGlass>
+                <ShowcaseText>
+                  Students kept asking it. Answering it in Centible meant working through one long
+                  menu of status, amount and date options, which felt far too complicated for
+                  something that simple.
+                </ShowcaseText>
+              </>
+            }
+            media={
+              <ShowcaseImage
+                src={`${ASSETS}/ExistingFilter.webp`}
+                alt="The existing filter: a long menu with All, Categorized, Uncategorized, Ignored, Transaction Amount, Transaction Status and Date"
+                size={[917, 783]}
+                caption="The existing filter, collapsed and fully open."
+              />
+            }
           />
         </CaseStudySection>
 
-        {/* 02 · Research + goals */}
-        <CaseStudySection num="02" label="Quick check-ins" title="How Students Actually Use Financial Tools">
-          <p className="mb-4">
+        {/* 02 · Research */}
+        <CaseStudySection
+          num="02"
+          label="Research"
+          title="How students check their money, from 8 interviews"
+        >
+          <ShowcaseText>
             I sat down with 8 college students for informal interviews. They opened a financial
-            tool with a question in mind, looked for the answer, and left. Centible is a check-in
-            tool, not a destination, so every extra interaction competes with a very short session.
-          </p>
-          <div className="grid md:grid-cols-3 gap-2">
-            {DESIGN_GOALS.map((item) => (
-              <CaseStudyCard key={item.insight} className="h-full">
-                <div className="w-9 h-9 rounded-[10px] bg-[var(--csa)]/10 flex items-center justify-center mb-3">
-                  <item.icon className="w-5 h-5 text-[var(--csa)]" />
-                </div>
-                <p className="text-neutral-900/45">{item.finding}</p>
-                <h4 className="mt-1">{item.insight}</h4>
-                <p className="mt-1">{item.goal}</p>
-              </CaseStudyCard>
-            ))}
+            tool with a question in mind, looked for the answer and left. Centible is a check-in
+            tool, not a destination, so every extra tap competes with a very short visit.
+          </ShowcaseText>
+          <div>
+            <h3 className="sc-step__title">What I heard, and the principle it became</h3>
+            <div className="ce-contributions">
+              <ShowcaseRows items={PRINCIPLES} />
+            </div>
           </div>
-          <p>
-            Each card ties a design principle to something students actually told us, so the
-            solution would solve real problems instead of adding complexity.
-          </p>
         </CaseStudySection>
 
-        {/* 03 · Iterations */}
+        {/* 03 · Iteration */}
         <CaseStudySection
           num="03"
-          label="Splitting the menu"
-          title="Exploring Different Approaches to Transaction Filtering"
+          label="Iteration"
+          title="Three rounds of sketches, and what each one taught me"
         >
-          <p className="mb-4">
-            I tested several filter approaches, learning what worked and what didn't through rapid
-            iteration and user feedback.
-          </p>
-          <div className="cs-pair cs-pair--bare">
-            {ITERATIONS.map((it) => (
-              <figure key={it.title} className="cs-pair__item">
-                <CaseStudyFigure src={it.media} alt={it.alt} className="max-w-[560px]" />
-                <figcaption className="cs-pair__caption">
-                  <span className="cs-tag cs-pair__tag">{it.title}</span>
-                  {it.body}
-                  <span className="block mt-2 text-neutral-900/45">{it.aside}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <ShowcaseDecision
+            title="1. Filters in the list header"
+            text="I started by putting filter options in the header of the transaction list, assuming the problem was that filtering was hidden. The header got cluttered, and there wasn’t room to show what each filter did."
+          >
+            <div className="ce-sketch">
+              <ShowcaseImage
+                src={`${ASSETS}/centibleIterationOne.jpg`}
+                alt="Sketch of filter tabs in the list header, with notes: visually cluttered, not enough space"
+                size={[1156, 836]}
+                maxWidth={560}
+              />
+            </div>
+          </ShowcaseDecision>
+
+          <ShowcaseDecision
+            title="2. A partial overlay"
+            text="I compared a partial overlay with a full-screen one. The partial overlay floats above the list, so you can see it change as you filter. In testing, students didn’t really use the amount, status and date options, so I removed them. What was left were two different needs: whether a transaction is categorized, and which category it’s in."
+          >
+            <div className="ce-sketch">
+              <ShowcaseImage
+                src={`${ASSETS}/centibleIterationTwo.jpg`}
+                alt="Sketch comparing a partial overlay with a full-screen overlay, with a note that users did not engage with the extra filtering options"
+                size={[1399, 684]}
+                maxWidth={760}
+              />
+            </div>
+          </ShowcaseDecision>
+
+          <ShowcaseDecision
+            title="3. Categorized by default"
+            text="Students preferred the categorized view as the default, because most of their questions were about categories. The chips are there as soon as the page opens, and All is one tap away."
+          >
+            <div className="ce-sketch">
+              <ShowcaseImage
+                src={`${ASSETS}/centibleIterationThree.jpg`}
+                alt="Sketch of the categorized view as the default, with category chips above transactions sorted by category"
+                size={[1025, 739]}
+                maxWidth={560}
+              />
+            </div>
+          </ShowcaseDecision>
         </CaseStudySection>
 
-        {/* 04 · Solution */}
-        <CaseStudySection num="04" label="Chips up front" title="The Final Filtering Solution">
-          <p className="mb-4">
-            A filter overlay menu of transaction status options, plus category chips that appear
-            when filtering. Context stays intact, and filters stay quick and scannable.
-          </p>
-          <div className="cs-pair cs-pair--bare">
-            {SOLUTION_SECTIONS.map((section) => (
-              <figure key={section.title} className="cs-pair__item">
-                <CaseStudyFigure
-                  src={section.media}
-                  alt={section.title}
-                  type={section.type}
-                  className="max-w-[440px]"
-                />
-                <figcaption className="cs-pair__caption">
-                  <span className="cs-tag cs-pair__tag">{section.title}</span>
-                  {section.description}
+        {/* 04 · Final design */}
+        <CaseStudySection
+          num="04"
+          label="Final design"
+          title="The final filter: an overlay for status, chips for categories"
+        >
+          <ShowcaseFlow
+            src={`${ASSETS}/centibleDemoPhone.mp4`}
+            label="Recording of the Centible app: tapping category chips, then opening the filter overlay"
+            title="The filter stays visible"
+            ratio={[604, 1258]}
+            framed
+            corner="15.1% / 7.26%"
+          >
+            The active filter stays on screen after the overlay closes, so students always know
+            what they are looking at.
+          </ShowcaseFlow>
+          <ShowcaseRow columns={2}>
+            {FINAL.map((item) => (
+              <figure key={item.title} className="sc-figure sc-phone" style={{ maxWidth: 240 }}>
+                <img src={item.src} alt={item.alt} width={381} height={783} loading="lazy" decoding="async" />
+                <figcaption className="sc-phone__caption">
+                  <span className="sc-phone__title">{item.title}</span>
+                  <span className="sc-phone__text">{item.caption}</span>
                 </figcaption>
               </figure>
             ))}
-          </div>
+          </ShowcaseRow>
         </CaseStudySection>
 
         {/* 05 · Testing */}
-        <CaseStudySection num="05" label="15% faster" title="Testing the Redesign">
-          <p className="mb-4">
-            I ran task-based usability tests with 5 students on a high-fidelity prototype, asking
-            them to find specific transactions in both the existing filter and the redesign.
-          </p>
-          <div className="grid md:grid-cols-2 gap-2">
-            <CaseStudyCard title="Quantitative" className="h-full">
-              <p>
-                Participants completed those tasks{' '}
-                <span className="text-[var(--csa)] font-medium">
-                  roughly 15% faster with the new filter
-                </span>
-                .
-              </p>
-            </CaseStudyCard>
-            <CaseStudyCard title="Qualitative" className="h-full">
-              <p>
-                Participants described the flow as{' '}
-                <span className="text-[var(--csa)] font-medium">
-                  easier to scan and more predictable
-                </span>
-                , and pointed at the selected categories staying visible after filtering as the
-                reason they always knew what they were looking at.
-              </p>
-            </CaseStudyCard>
-          </div>
+        <CaseStudySection
+          num="05"
+          label="Testing"
+          title="How 5 students did with the old filter and the new one"
+        >
+          <ShowcaseText>
+            I ran task-based usability tests with 5 students on a high-fidelity prototype. Each one
+            looked for specific transactions with the existing filter and with the redesign.
+          </ShowcaseText>
+          <ShowcaseGlass note="Measured across 5 participants, on the same tasks in both versions.">
+            Participants found transactions roughly 15% faster with the new filter.
+          </ShowcaseGlass>
+          <ShowcaseText>
+            They described the new flow as easier to scan and more predictable. Several pointed to
+            the selected categories staying visible after filtering as the reason they always knew
+            what they were looking at.
+          </ShowcaseText>
         </CaseStudySection>
 
-        {/* 06 · Delivery */}
-        <CaseStudySection num="06" label="Gala night" title="Presenting at App Team Carolina Gala">
-          <CaseStudyFigure
-            src="/centibleAssets/centibleGala.jpg"
-            alt="Centible team at App Team Carolina Gala"
-            className="max-w-[640px]"
+        {/* 06 · Presenting */}
+        <CaseStudySection num="06" label="Presenting" title="Sharing the work at the App Team Carolina Gala">
+          <ShowcaseSplit
+            flip
+            text={
+              <>
+                <ShowcaseText>
+                  Our team presented the semester’s work at the App Team Carolina Gala: what we
+                  learned in usability testing, the redesigned features and the new website.
+                </ShowcaseText>
+                <div className="ce-links">
+                  <CaseStudyLink href="https://docs.google.com/presentation/d/1SFU9wVgxHThUgA3r1vQBUmPXL5X9i7kHvmqwdcD0fF4/edit?usp=sharing">
+                    View the presentation
+                  </CaseStudyLink>
+                  <CaseStudyLink href="https://apps.apple.com/us/app/centible/id6443507950">
+                    Centible on the App Store
+                  </CaseStudyLink>
+                </div>
+              </>
+            }
+            media={
+              <ShowcaseImage
+                src={`${ASSETS}/centibleGala.jpg`}
+                alt="The Centible team at the App Team Carolina Gala"
+                size={[3096, 2064]}
+                look="screen"
+              />
+            }
           />
-          <p className="mb-4">
-            Our team presented the semester's work at the App Team Carolina Gala, sharing our
-            usability testing insights, redesigned features, and the website redesign that brought
-            them to life. Go Centible!
-          </p>
-          <CaseStudyLink href="https://docs.google.com/presentation/d/1SFU9wVgxHThUgA3r1vQBUmPXL5X9i7kHvmqwdcD0fF4/edit?usp=sharing">
-            View Full Presentation
-          </CaseStudyLink>
         </CaseStudySection>
 
-        {/* 07 · Reflection + next steps */}
-        <CaseStudySection num="07" label="Watch, then ask" title="What I Learned and What I'd Do Differently">
-          <CaseStudyPoints items={REFLECTIONS} />
-          <p className="mt-6 mb-4 text-neutral-900/55">
-            <span className="text-neutral-900">Next:</span> I'm revamping the app's widgets so users
-            can see their finances at a glance, and we're expanding marketing to grow fundraising for
-            the app and the team.
-          </p>
-          <CaseStudyLink href="https://apps.apple.com/us/app/centible/id6443507950">
-            Get Centible on the App Store!
-          </CaseStudyLink>
+        {/* 07 · Reflection */}
+        <CaseStudySection num="07" label="Reflection" title="What I learned, and what I’d do differently">
+          <ShowcaseText>
+            The design got simple once it matched how students think. They remember spending by
+            category, and separating that from whether a transaction is categorized made both
+            easier. Showing every control didn’t give anyone more control. It overwhelmed them.
+          </ShowcaseText>
+          <ShowcaseText>
+            Next time I’d watch before I ask. Interviews told me what students said they wanted.
+            Watching them do real tasks would have surfaced the friction sooner and saved me an
+            iteration.
+          </ShowcaseText>
         </CaseStudySection>
       </CaseStudyLayout>
     </div>

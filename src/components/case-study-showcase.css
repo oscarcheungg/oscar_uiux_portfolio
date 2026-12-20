@@ -1,0 +1,1036 @@
+/* ── Showcase case studies (see CaseStudyShowcase.tsx) ─────────────────────
+   Opt-in: only a page with `cs-page--showcase` changes. Every other case
+   study keeps the homepage's 14px voice from case-study.css.
+
+   White page, medium weights, and room. Three widths share one left edge:
+   680 for reading, 960 for the column, and up to 1120 for a product video,
+   only on windows with margin to spare. Hierarchy comes from size and space;
+   there are no grey panels. One surface is borrowed from the homepage, its
+   frosted glass (--glass in home.css), flat and unaltered. It marks what a
+   skimmer should stop at: the question, the decisions, my part, the stages
+   for product UI and KAP's column in the comparison. Product videos get the
+   plain white version. */
+
+.cs-page.cs-page--showcase {
+  --column: 960px;
+  --sc-read: 680px;
+  --sc-gap: 48px;
+
+  --ink: #1a1818;
+  --text: #454343;
+  --muted: #6e6c6c;
+  --line: rgba(15, 30, 60, 0.09);
+
+  /* The homepage's folder glass (--glass in home.css): same edge, shine and
+     shadow. The fill is thinner here, a stronger tint at a low alpha, so the
+     pane reads as see-through on a white page. The white version is the
+     homepage clock's. */
+  --glass: rgba(205, 226, 255, 0.14);
+  --glass-edge: rgba(15, 30, 60, 0.07);
+  --glass-shine: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 10px 28px -14px rgba(31, 46, 64, 0.22);
+  --glass-white: rgba(255, 255, 255, 0.72);
+  --accent-line: rgba(13, 153, 255, 0.55);
+  /* The site's label blue, deep enough to read at 12px. */
+  --cs-label: var(--csa);
+  /* The brighter accent: the quote mark and small dots. */
+  --accent-bright: #0d99ff;
+
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* ── each project's own color ───────────────────────────────────────────
+   Section labels, the quote mark, small accents and the tint of the glass
+   take the project's color. It is still the homepage's glass: one flat
+   tint with the same edge, shine and shadow, only the hue moves. Bite keeps
+   the site's blue, and 84.51° keeps the blue glass with Kroger's blue ink. */
+
+.cs-page.cs-page--showcase[data-accent='goldendragon'] {
+  --csa: #a51c2c;
+  --accent-bright: #c9283a;
+  --accent-line: rgba(201, 40, 58, 0.5);
+  --glass: rgba(255, 208, 204, 0.14);
+}
+
+.cs-page.cs-page--showcase[data-accent='centible'] {
+  --csa: #6a41d8;
+  --accent-bright: #8a66f5;
+  --accent-line: rgba(138, 102, 245, 0.55);
+  --glass: rgba(226, 212, 255, 0.14);
+}
+
+.cs-page.cs-page--showcase[data-accent='spotify'] {
+  --csa: #12833a;
+  --accent-bright: #1db954;
+  --accent-line: rgba(29, 185, 84, 0.55);
+  --glass: rgba(196, 240, 214, 0.14);
+}
+
+.cs-page.cs-page--showcase[data-accent='wigo'] {
+  --csa: #1f3fa8;
+  --accent-bright: #2f5be0;
+  --accent-line: rgba(47, 91, 224, 0.5);
+  --glass: rgba(204, 216, 255, 0.14);
+}
+
+/* 84.51° is Kroger's, so it takes Kroger's blue. */
+.cs-page.cs-page--showcase[data-accent='8451'] {
+  --csa: #084999;
+  --accent-bright: #2874c1;
+  --accent-line: rgba(40, 116, 193, 0.5);
+}
+
+.cs-page--showcase ::selection {
+  background: color-mix(in srgb, var(--accent-bright) 18%, transparent);
+}
+
+/* The column answers to its own width, not the window's: the side nav takes
+   a share of the window, so splits stack when the column is narrow. */
+.cs-page--showcase .cs-column {
+  container: showcase / inline-size;
+}
+
+@media (min-width: 1100px) {
+  .cs-page--showcase .cs-layout {
+    padding-right: 64px;
+  }
+}
+
+/* The nav keeps the homepage's 14px, and its own black for the section being
+   read. */
+.cs-page--showcase .cs-nav {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── glass ──────────────────────────────────────────────────────────── */
+
+.sc-glass {
+  border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-shine),
+    var(--glass-shadow);
+}
+
+.sc-glass--white {
+  background: var(--glass-white);
+}
+
+/* A pane holds a short list, set like the homepage's open folder: dark
+   titles, grey text, and space instead of rules. */
+.sc-pane {
+  --pane-x: 28px;
+  --pane-y: 24px;
+}
+
+.cs-page--showcase .sc-pane :is(dt, .sc-notes__title) {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ── header ─────────────────────────────────────────────────────────── */
+
+.cs-page--showcase .cs-intro {
+  padding-top: 56px;
+}
+
+.cs-page--showcase .cs-eyebrow {
+  font-size: 14px;
+}
+
+.cs-page--showcase .cs-title {
+  max-width: 720px;
+  margin-top: 12px;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+}
+
+.cs-page--showcase .cs-lead {
+  max-width: 640px;
+  margin-top: 20px;
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.cs-page--showcase .cs-meta {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px 20px;
+  margin-top: 48px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Six facts: two rows of three, or one row of six, never five and an orphan. */
+@container showcase (min-width: 560px) {
+  .cs-page--showcase .cs-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container showcase (min-width: 900px) {
+  .cs-page--showcase .cs-meta {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.cs-page--showcase .cs-meta .cs-tag {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 20px;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.cs-page--showcase .cs-meta dd {
+  margin-top: 2px;
+}
+
+/* ── sections ───────────────────────────────────────────────────────── */
+
+.cs-page--showcase .cs-section {
+  padding-top: 136px;
+}
+
+.cs-page--showcase .cs-section__title {
+  max-width: 600px;
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.024em;
+}
+
+/* One rhythm inside a section: 20px from a heading to its text, then the
+   same gap between blocks. */
+.cs-page--showcase .cs-section > * + * {
+  margin-top: var(--sc-gap);
+}
+
+.cs-page--showcase .cs-section > .cs-tag + .cs-section__title {
+  margin-top: 12px;
+}
+
+.cs-page--showcase .cs-section > .cs-section__title + p {
+  margin-top: 20px;
+}
+
+/* Paragraphs that follow each other read as one block. */
+.cs-page--showcase .cs-section > .sc-text + .sc-text {
+  margin-top: 16px;
+}
+
+.cs-page--showcase .cs-section > .sc-decision + .sc-decision,
+.cs-page--showcase .cs-section > .sc-decision + .sc-split {
+  margin-top: 120px;
+}
+
+.cs-page--showcase .cs-section > .cs-section__title + .sc-decision {
+  margin-top: 64px;
+}
+
+.cs-page--showcase .cs-section > * + .sc-heading {
+  margin-top: 96px;
+}
+
+.cs-page--showcase .cs-section > .sc-rows + .sc-decision__why {
+  margin-top: 64px;
+}
+
+.cs-page--showcase .cs-section > .sc-heading + * {
+  margin-top: 32px;
+}
+
+.cs-page--showcase .cs-section > .sc-split + .sc-split,
+.cs-page--showcase .cs-section > .sc-notes + .sc-split {
+  margin-top: 80px;
+}
+
+/* ── text ───────────────────────────────────────────────────────────── */
+
+.sc-lead,
+.sc-text {
+  max-width: var(--sc-read);
+  text-wrap: pretty;
+}
+
+.sc-lead {
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.cs-page--showcase .sc-heading__title {
+  max-width: 520px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.sc-heading > p {
+  margin-top: 10px;
+}
+
+.sc-caption {
+  max-width: 600px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.sc-caption__label {
+  margin-right: 6px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.sc-statement {
+  max-width: 800px;
+  padding: 32px 36px;
+}
+
+.sc-statement__text {
+  max-width: 600px;
+  font-size: 20px;
+  line-height: 1.45;
+  letter-spacing: -0.016em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.sc-statement__note {
+  max-width: 600px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.sc-quote {
+  position: relative;
+  margin: 0;
+  padding-left: 26px;
+}
+
+/* Lucide's quote icon, like the site's other icons, beside the first line */
+.sc-quote__mark {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  color: var(--accent-bright);
+}
+
+.sc-quote blockquote {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.cs-page--showcase .sc-quote strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sc-quote figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── images and video ───────────────────────────────────────────────── */
+
+.sc-figure {
+  margin: 0;
+}
+
+.sc-figure__media > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Wide diagrams on a phone (see ShowcaseImage's `pan`): shrunk to fit they
+   can't be read, so they keep a legible size and scroll sideways. The hint
+   only shows where that happens. */
+.sc-pan-hint {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sc-figure__media[data-pan] {
+    /* The wide image must not widen the column it sits in. */
+    contain: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    /* Run to the screen's edges, so the cut-off side says there is more. */
+    margin-inline: calc(-1 * var(--space-page, 16px));
+    padding: 1px var(--space-page, 16px);
+    border-radius: 0;
+    box-shadow: none;
+    scrollbar-width: none;
+  }
+
+  .sc-figure__media[data-pan]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sc-figure__media[data-pan] > img {
+    width: var(--pan-w);
+    max-width: none;
+  }
+
+  .sc-figure__media--screen[data-pan] > img {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .sc-pan-hint {
+    display: block;
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .sc-pan-hint + .sc-caption {
+    margin-top: 6px;
+  }
+}
+
+.sc-figure__media--screen {
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Product UI lifted off the page: the edge and shadow follow its outline. */
+.sc-figure__media--cutout {
+  filter: drop-shadow(0 0 0.5px rgba(15, 30, 60, 0.35)) drop-shadow(0 8px 16px rgba(31, 46, 64, 0.07));
+}
+
+.sc-bezel {
+  padding: 8px;
+  border-radius: 18px;
+}
+
+.sc-bezel > video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1920 / 1156;
+  border-radius: 11px;
+  background: #fff;
+}
+
+/* Room to spare on both sides: the product videos breathe out past the
+   column by the same amount each way. */
+@media (min-width: 1600px) {
+  .sc-figure--wide {
+    width: 1120px;
+    margin-left: -80px;
+  }
+  .sc-figure--wide > .sc-caption {
+    margin-left: 80px;
+  }
+}
+
+/* A stage is the same height as its neighbours; the UI floats in the middle. */
+.sc-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-stage__surface {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.sc-stage__ui {
+  width: 100%;
+}
+
+.sc-stage__ui > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sc-row > .sc-stage > .sc-stage__surface {
+  flex: none;
+  height: 236px;
+}
+
+/* ── phones ─────────────────────────────────────────────────────────── */
+
+/* A phone is never wider than it would be in the hand, so several can share
+   a row without the UI turning into a poster. */
+.sc-phone {
+  width: 100%;
+  max-width: var(--phone-w, 280px);
+}
+
+.sc-phone__screen {
+  overflow: hidden;
+  border-radius: 9% / 4.15%;
+  background: #121212;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 36px -22px rgba(31, 46, 64, 0.35);
+}
+
+/* The handset is part of the recording: clip to its outline and let it cast
+   the shadow. */
+.sc-phone__screen--framed {
+  border-radius: 14.3% / 6.95%;
+  background: none;
+  box-shadow: 0 18px 36px -22px rgba(31, 46, 64, 0.35);
+}
+
+.sc-phone__screen > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-phone__caption {
+  display: grid;
+  gap: 2px;
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sc-phone__title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.sc-phone__text {
+  text-wrap: pretty;
+}
+
+/* Phones in a row sit in the middle of their column, text aligned under
+   each one. */
+.sc-row > .sc-phone {
+  justify-self: center;
+}
+
+/* ── numbers ────────────────────────────────────────────────────────── */
+
+.sc-stats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+@container showcase (min-width: 640px) {
+  .sc-stats {
+    grid-template-columns: repeat(var(--sc-n, 3), minmax(0, 1fr));
+  }
+}
+
+.sc-stats__item {
+  padding: 20px 22px 22px;
+  border-radius: 12px;
+}
+
+/* With nothing on glass, the numbers line up with the text above them. */
+.sc-stats[data-plain] {
+  gap: 28px;
+}
+
+.sc-stats[data-plain] .sc-stats__item {
+  padding: 0;
+}
+
+.sc-stats dt {
+  display: grid;
+  gap: 2px;
+}
+
+.sc-stats__value {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+}
+
+.sc-stats__label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.sc-stats dd {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+/* ── before and after ───────────────────────────────────────────────── */
+
+.sc-compare {
+  display: grid;
+  gap: 32px;
+}
+
+/* Side by side, the two labels share a line and the two screens share a
+   centre, whatever their shapes. */
+@container showcase (min-width: 640px) {
+  .sc-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: 0 40px;
+  }
+
+  .sc-compare__side {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+  }
+
+  .sc-compare__side > .sc-figure__media {
+    align-self: center;
+  }
+}
+
+.sc-decision > .sc-compare {
+  margin-top: 32px;
+}
+
+.sc-compare__tag {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sc-compare__tag[data-after] {
+  font-weight: 500;
+  color: var(--csa, #0a6fc2);
+}
+
+/* ── split ──────────────────────────────────────────────────────────── */
+
+.sc-split {
+  display: grid;
+  gap: 32px;
+}
+
+.sc-split__text > * + * {
+  margin-top: 16px;
+}
+
+.sc-split__text > .sc-quote {
+  margin-top: 24px;
+}
+
+.sc-split__text > .sc-heading__title + .sc-text {
+  margin-top: 10px;
+}
+
+.sc-split__text > .sc-heading__title + .sc-notes {
+  margin-top: 28px;
+}
+
+@container showcase (min-width: 720px) {
+  .sc-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    column-gap: 64px;
+    align-items: center;
+  }
+  .sc-split[data-even] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sc-split[data-align='start'] {
+    align-items: start;
+  }
+  .sc-split[data-flip] {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+  .sc-split[data-flip] > .sc-split__text {
+    order: 2;
+  }
+}
+
+/* A prototype flow: the phone sits in the middle of its half. */
+.sc-flow__media {
+  display: grid;
+  justify-items: center;
+}
+
+.cs-page--showcase .cs-section > .sc-flow + .sc-flow,
+.cs-page--showcase .cs-section > .sc-flow + .sc-row {
+  margin-top: 96px;
+}
+
+/* ── rows: a term and a sentence ────────────────────────────────────── */
+
+.sc-rows {
+  display: grid;
+  gap: 20px;
+  max-width: 800px;
+  margin: 0;
+}
+
+.sc-rows__row {
+  display: grid;
+  gap: 2px 40px;
+}
+
+.sc-rows dt {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.sc-rows dd {
+  max-width: 560px;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.sc-rows.sc-pane {
+  gap: 16px;
+  max-width: none;
+  padding: var(--pane-y) var(--pane-x);
+}
+
+.sc-rows .sc-quote {
+  margin-top: 14px;
+}
+
+.sc-rows:has(.sc-quote) {
+  gap: 36px;
+}
+
+@container showcase (min-width: 620px) {
+  .sc-rows__row {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+/* ── notes: a heading and a sentence ────────────────────────────────── */
+
+.sc-notes {
+  display: grid;
+  gap: 28px 40px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.cs-page--showcase .sc-notes__title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sc-notes p {
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+
+@container showcase (min-width: 520px) {
+  .sc-notes[data-columns='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container showcase (min-width: 640px) {
+  .sc-notes[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container showcase (min-width: 320px) {
+  .sc-notes[data-columns='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@container showcase (min-width: 860px) {
+  .sc-notes[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sc-notes.sc-pane {
+  padding: var(--pane-y) var(--pane-x);
+}
+
+/* ── decisions ──────────────────────────────────────────────────────── */
+
+.sc-decision__question {
+  max-width: 360px;
+  margin-top: 8px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.sc-decision__text {
+  margin-top: 12px;
+}
+
+.sc-decision__intro {
+  display: grid;
+  gap: 24px;
+}
+
+.sc-decision__why {
+  display: grid;
+  gap: 20px 40px;
+  margin: 0;
+  padding: var(--pane-y) var(--pane-x);
+}
+
+.sc-decision__why dd {
+  margin: 2px 0 0;
+  text-wrap: pretty;
+}
+
+@container showcase (min-width: 720px) {
+  .sc-decision__intro {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    column-gap: 64px;
+  }
+  :is(.sc-decision, .cs-section) > .sc-decision__why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sc-decision > .sc-decision__why {
+  margin-top: 72px;
+}
+
+/* With no reasoning beside it, the call has the full width. */
+.sc-decision__head:only-child {
+  grid-column: 1 / -1;
+}
+
+.sc-decision__head:only-child .sc-decision__question {
+  max-width: none;
+}
+
+/* Centred: the call, the reasoning in two halves, then the picture. */
+.sc-decision[data-centered] .sc-decision__intro {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.sc-decision[data-centered] .sc-decision__head {
+  text-align: center;
+}
+
+.sc-decision[data-centered] .sc-decision__text {
+  max-width: 600px;
+}
+
+/* A centred paragraph is hard to read in a narrow column. */
+@container showcase (max-width: 559px) {
+  .sc-decision[data-centered] .sc-decision__text {
+    text-align: left;
+  }
+}
+
+.sc-decision[data-centered] :is(.sc-heading__title, .sc-decision__question, .sc-decision__text, .sc-figure, .sc-caption) {
+  margin-inline: auto;
+}
+
+.sc-decision[data-centered] .sc-caption {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.sc-decision__media {
+  margin-top: 56px;
+}
+
+@container showcase (min-width: 720px) {
+  .sc-decision[data-centered] .sc-decision__why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── steps inside a decision ────────────────────────────────────────── */
+
+.sc-step {
+  margin-top: 72px;
+}
+
+.cs-page--showcase .sc-step__title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sc-step > .sc-text {
+  margin-top: 2px;
+}
+
+.sc-step__body {
+  margin-top: 28px;
+}
+
+.sc-row {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+
+@container showcase (min-width: 640px) {
+  .sc-row {
+    grid-template-columns: repeat(var(--sc-n), minmax(0, 1fr));
+    column-gap: 28px;
+  }
+}
+
+/* ── small screens ──────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .cs-page.cs-page--showcase {
+    --space-page: 20px;
+    --sc-gap: 36px;
+  }
+  .cs-page--showcase .cs-intro {
+    padding-top: 32px;
+  }
+  .cs-page--showcase .cs-title {
+    font-size: 30px;
+    line-height: 1.18;
+  }
+  .cs-page--showcase .cs-lead {
+    margin-top: 16px;
+    font-size: 16px;
+  }
+  .cs-page--showcase .cs-meta {
+    margin-top: 32px;
+  }
+  .cs-page--showcase .cs-section {
+    padding-top: 88px;
+  }
+  .cs-page--showcase .cs-section__title {
+    font-size: 24px;
+    line-height: 1.26;
+  }
+  .cs-page--showcase .sc-heading__title {
+    font-size: 19px;
+  }
+  .sc-lead {
+    font-size: 17px;
+  }
+  .sc-statement {
+    padding: 24px;
+  }
+  .sc-statement__text {
+    font-size: 18px;
+  }
+  .cs-page--showcase .cs-section > .sc-decision + .sc-decision,
+  .cs-page--showcase .cs-section > .sc-decision + .sc-split {
+    margin-top: 88px;
+  }
+  .cs-page--showcase .cs-section > .cs-section__title + .sc-decision {
+    margin-top: 40px;
+  }
+  .cs-page--showcase .cs-section > * + .sc-heading,
+  .cs-page--showcase .cs-section > .sc-split + .sc-split {
+    margin-top: 64px;
+  }
+  .sc-step,
+  .sc-decision > .sc-decision__why {
+    margin-top: 56px;
+  }
+  .sc-pane {
+    --pane-x: 20px;
+    --pane-y: 20px;
+  }
+  .sc-row > .sc-stage > .sc-stage__surface {
+    height: 250px;
+  }
+  .sc-decision__media {
+    margin-top: 40px;
+  }
+  .sc-bezel {
+    padding: 5px;
+    border-radius: 13px;
+  }
+  .sc-bezel > video {
+    border-radius: 9px;
+  }
+}
+
+/* ── lights off ─────────────────────────────────────────────────────── */
+
+html[data-theme='dark'] .cs-page.cs-page--showcase {
+  --ink: #f2f0ef;
+  --text: #c4c0bd;
+  --muted: #959391;
+  --line: rgba(255, 255, 255, 0.11);
+  --glass: rgba(150, 190, 255, 0.045);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-shine: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+  --glass-white: rgba(255, 255, 255, 0.08);
+}
+
+/* Lights off, each color lifts so it reads on the dark page, and the glass
+   keeps a trace of it. */
+html[data-theme='dark'] .cs-page.cs-page--showcase[data-accent='goldendragon'] {
+  --csa: #ff8d8f;
+  --accent-bright: #ff7378;
+  --glass: rgba(255, 150, 150, 0.05);
+}
+
+html[data-theme='dark'] .cs-page.cs-page--showcase[data-accent='centible'] {
+  --csa: #b9a2ff;
+  --accent-bright: #a488ff;
+  --glass: rgba(185, 160, 255, 0.052);
+}
+
+html[data-theme='dark'] .cs-page.cs-page--showcase[data-accent='spotify'] {
+  --csa: #1ed760;
+  --accent-bright: #1ed760;
+  --glass: rgba(120, 230, 160, 0.042);
+}
+
+html[data-theme='dark'] .cs-page.cs-page--showcase[data-accent='wigo'] {
+  --csa: #8fa9ff;
+  --accent-bright: #7f9cff;
+  --glass: rgba(140, 165, 255, 0.055);
+}
+
+html[data-theme='dark'] .cs-page.cs-page--showcase[data-accent='8451'] {
+  --csa: #77aef0;
+  --accent-bright: #5a9ded;
+}
+
+html[data-theme='dark'] .cs-page--showcase .sc-compare__tag[data-after] {
+  color: var(--cs-label, #0d99ff);
+}
