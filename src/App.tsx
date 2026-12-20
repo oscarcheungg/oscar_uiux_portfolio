@@ -55,6 +55,8 @@ function App() {
         <ScrollToTop />
         <Cursor />
         <PageTop />
+        {/* A new page also goes in vercel.json's rewrite, or its direct link
+            answers with a 404 status. */}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />

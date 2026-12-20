@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:page(about|centible|spotify|bite|goldendragon|wigo|8451)",
+      "destination": "/index.html"
+    }
+  ]
+}
