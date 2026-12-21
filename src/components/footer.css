@@ -1,46 +1,106 @@
 /* ── Footer (see Footer.tsx) ───────────────────────────────────────────── */
 
-/* A band of blue water the page fades down into, with the copyright and
-   links along its bottom edge. */
+/* The bottom of the page fills with one even light blue: the homepage's
+   liquid glass (--glass in home.css), the same colour at the same strength.
+   Every shape here is that one colour, and the strength is applied once to
+   the whole layer, so however the shapes overlap the blue stays consistent:
+   only its top edge changes.
+
+   That edge is a soft horizon made of a base and a row of crests. Each
+   crest is a blurred shape in the same blue that rises and sinks a short
+   way on its own slow clock, so different stretches of the edge creep up
+   and down at different times, like the edge of an aurora. Only
+   `translate` moves, so each blur is drawn once and the browser slides
+   it. */
 .site-footer {
+  --footer-blue: rgb(236, 244, 255);
+  --footer-alpha: 0.46;
   position: relative;
-  height: 180px;
+  height: 300px;
   overflow: hidden;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 14px;
   line-height: 20px;
-  color: #6f7c8a;
-  /* The page colour above, so the fade starts from it. */
-  background: #fff;
+  color: #5d6b7e;
 }
 
 html[data-theme='dark'] .site-footer {
-  background: #121212;
+  --footer-blue: rgb(150, 190, 255);
+  --footer-alpha: 0.07;
+  color: #93a0b4;
 }
 
-/* The water: one soft, even pale blue with the pond drawn over it, with a
-   short, gentle fade in from the page at the top. */
-.site-footer__water {
+.site-footer__sky {
   position: absolute;
   inset: 0;
-  background: #eaf3fb;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 44px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 44px);
+  pointer-events: none;
+  opacity: var(--footer-alpha);
+  /* A crest at the top of its reach must thin out to nothing, never meet
+     the footer's own top edge in a straight line. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 80px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 80px);
 }
 
-html[data-theme='dark'] .site-footer__water {
-  background: #13202c;
+/* The solid part: the lower half, always blue, with a soft top. */
+.site-footer__base {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -60px;
+  height: 210px;
+  background: var(--footer-blue);
+  filter: blur(26px);
 }
 
-/* The pond reads its glyph face from the canvas's font-family. */
-.site-footer__pond {
-  display: block;
-  width: 100%;
-  height: 100%;
-  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+/* The crests along the edge. */
+.site-footer__crest {
+  position: absolute;
+  bottom: 44px;
+  left: var(--x);
+  width: var(--w);
+  height: 180px;
+  border-radius: 50%;
+  background: var(--footer-blue);
+  filter: blur(34px);
+  will-change: translate;
+  translate: 0 var(--low);
+  animation: footer-crest var(--t) ease-in-out infinite alternate;
+  animation-delay: var(--d);
+  animation-play-state: paused;
 }
 
-/* Copyright and links, along the bottom of the water. */
+.site-footer[data-live] .site-footer__crest {
+  animation-play-state: running;
+}
+
+@keyframes footer-crest {
+  from {
+    translate: 0 var(--low);
+  }
+  to {
+    translate: var(--drift, 0) var(--high);
+  }
+}
+
+/* Seven crests across the width, overlapping. Each has its own reach
+   (--low to --high) and its own period, none a multiple of another, so the
+   edge never repeats in step. */
+.site-footer__crest:nth-child(2) { --x: -8%; --w: 30%; --low: 46px; --high: -20px; --t: 23s; --d: -4s; --drift: 2%; }
+.site-footer__crest:nth-child(3) { --x: 9%; --w: 26%; --low: 62px; --high: 4px; --t: 31s; --d: -19s; --drift: -3%; }
+.site-footer__crest:nth-child(4) { --x: 25%; --w: 28%; --low: 38px; --high: -38px; --t: 27s; --d: -11s; --drift: 3%; }
+.site-footer__crest:nth-child(5) { --x: 41%; --w: 24%; --low: 66px; --high: -6px; --t: 37s; --d: -26s; --drift: -2%; }
+.site-footer__crest:nth-child(6) { --x: 55%; --w: 30%; --low: 44px; --high: -30px; --t: 29s; --d: -7s; --drift: 2%; }
+.site-footer__crest:nth-child(7) { --x: 71%; --w: 26%; --low: 60px; --high: -12px; --t: 33s; --d: -22s; --drift: -3%; }
+.site-footer__crest:nth-child(8) { --x: 84%; --w: 28%; --low: 40px; --high: -34px; --t: 25s; --d: -15s; --drift: 2%; }
+
+/* Reduced motion: a still horizon, the crests at rest. */
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__crest {
+    animation: none;
+  }
+}
+
+/* Copyright and links, along the bottom of the glass. */
 .site-footer__bar {
   position: absolute;
   left: 24px;
@@ -52,7 +112,6 @@ html[data-theme='dark'] .site-footer__water {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px 24px;
-  pointer-events: none;
 }
 
 .site-footer__copy {
@@ -66,13 +125,12 @@ html[data-theme='dark'] .site-footer__water {
   margin: 0;
   padding: 0;
   list-style: none;
-  pointer-events: auto;
 }
 
 .site-footer__links a {
-  color: #2f4a63;
+  color: #24364a;
   text-decoration: underline;
-  text-decoration-color: rgba(47, 74, 99, 0.3);
+  text-decoration-color: rgba(36, 54, 74, 0.28);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s;
 }
@@ -80,10 +138,6 @@ html[data-theme='dark'] .site-footer__water {
 .site-footer__links a:hover,
 .site-footer__links a:focus-visible {
   text-decoration-color: currentColor;
-}
-
-html[data-theme='dark'] .site-footer {
-  color: #8a9aab;
 }
 
 html[data-theme='dark'] .site-footer__links a {
@@ -97,65 +151,54 @@ html[data-theme='dark'] .site-footer__links a {
   border-radius: 2px;
 }
 
-/* Phones: a plain footer. No water and no fish (Footer.tsx leaves the pond
-   out), just the copyright and links under a hairline, on the page. */
+/* Phones: a shorter band, with the page's narrower margins. Fewer, wider
+   crests fit the narrow width. */
 @media (max-width: 640px) {
   .site-footer {
-    height: auto;
-    overflow: visible;
-    border-top: 1px solid rgba(15, 13, 13, 0.08);
-    color: #7a7a7a;
+    height: 250px;
   }
 
-  html[data-theme='dark'] .site-footer {
-    border-top-color: rgba(255, 255, 255, 0.1);
-    color: #8c8c8c;
+  .site-footer__sky {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 70px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 70px);
   }
+
+  .site-footer__crest {
+    width: calc(var(--w) * 1.9);
+    height: 140px;
+    filter: blur(26px);
+  }
+
+  .site-footer__crest:nth-child(n + 6) {
+    display: none;
+  }
+
+  .site-footer__crest:nth-child(2) { --x: -22%; }
+  .site-footer__crest:nth-child(3) { --x: 8%; }
+  .site-footer__crest:nth-child(4) { --x: 38%; }
+  .site-footer__crest:nth-child(5) { --x: 64%; }
 
   .site-footer__bar {
-    position: static;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 24px 16px calc(28px + env(safe-area-inset-bottom));
-    pointer-events: auto;
-  }
-
-  .site-footer__links {
-    gap: 4px 24px;
-  }
-
-  .site-footer__links a {
-    color: #171717;
-    text-decoration-color: rgba(23, 23, 23, 0.25);
-    text-align: left;
-  }
-
-  html[data-theme='dark'] .site-footer__links a {
-    color: #ededed;
-    text-decoration-color: rgba(237, 237, 237, 0.3);
-  }
-}
-
-/* Tablets keep the water, but the koi stay in the top of it, clear of the
-   copyright and links. */
-@media (min-width: 641px) and (hover: none) {
-  .site-footer {
-    height: 200px;
-  }
-
-  .site-footer__pond {
-    height: calc(100% - 64px);
+    left: 16px;
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
 
 /* Touch screens: links with room for a fingertip, without moving them. */
 @media (pointer: coarse) {
+  .site-footer__links {
+    gap: 4px 24px;
+  }
+
   .site-footer__links a {
     display: inline-block;
     min-width: 44px;
     padding: 12px 8px;
     margin: -12px -8px;
-    text-align: center;
+  }
+
+  .site-footer__links li:last-child a {
+    min-width: 0;
   }
 }

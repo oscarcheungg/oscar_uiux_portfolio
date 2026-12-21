@@ -1,32 +1,17 @@
-import { useRef } from 'react';
-import { AsciiOcean } from '../vendor/ascii-sharks/react';
-import type { SharkSpec } from '../vendor/ascii-sharks';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../home/config';
-import { usePrefs } from '../lib/prefs';
-import { PHONE, useMediaQuery } from '../lib/useMediaQuery';
-import { play } from '../home/sound';
 import './footer.css';
 
-/* The footer: the page fades briefly into a band of soft, even, pale-blue
-   water with the homepage's ASCII koi pond in it (its light palette by day,
-   its night palette with the lights off). A click in the water
-   ripples it, with the pond's drop sound when sound is on. Along the bottom,
-   the copyright and the ways to reach me. The pond pauses whenever it's
-   scrolled out of view. On a phone there is no water: see below. */
+/* The footer: the bottom of the page fills with one even light blue, the
+   homepage's glass blue turned up. Its top edge has no line. It is a soft
+   horizon that creeps up and down a little, each stretch of it on its own
+   slow clock, the way an aurora's edge does. The colour never changes;
+   only where the edge sits. Along the bottom, the copyright and the ways
+   to reach me.
 
-const KOI: SharkSpec[] = [
-  { kind: 'kohaku', size: 0.6 },
-  { kind: 'sanke', size: 0.56 },
-  { kind: 'showa', size: 0.58 },
-  { kind: 'ogon', size: 0.53 },
-  { kind: 'asagi', size: 0.56 },
-  { kind: 'tancho', size: 0.51 },
-  { kind: 'kigoi', size: 0.49 },
-  { kind: 'kohaku', size: 0.46 },
-];
-
-// Presses on the links aren't clicks in the water.
-const INTERACTIVE = 'a, button';
+   The edge is a row of soft crests in the same blue (see footer.css). They
+   only move while the footer is on screen, and not at all for reduced
+   motion. */
 
 const LINKS = [
   { label: 'Email', href: `mailto:${PROFILE.email}` },
@@ -35,38 +20,28 @@ const LINKS = [
   { label: 'X', href: PROFILE.x },
 ];
 
+// How many crests make up the edge; footer.css places and times each one.
+const CRESTS = 7;
+
 export function Footer() {
-  const { sound, lights } = usePrefs();
-  const theme = lights ? 'light' : 'dark';
-  const phone = useMediaQuery(PHONE);
-  // The engine keeps its first options for life, so read sound through a ref.
-  const soundOn = useRef(sound);
-  soundOn.current = sound;
+  const el = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    const io = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <footer className="site-footer" data-plain={phone || undefined}>
-      {/* Phones get a plain footer: no water and no fish, just the copyright
-          and the links. */}
-      {!phone && (
-        <div className="site-footer__water" aria-hidden="true">
-          {/* A new pond per theme: the engine keeps its first options. */}
-          <AsciiOcean
-            key={theme}
-            className="site-footer__pond"
-            sharks={KOI}
-            options={{
-              theme,
-              transparent: true,
-              cellWidth: 8,
-              fishCount: 26,
-              canSplash: (e) => !(e.target as Element | null)?.closest?.(INTERACTIVE),
-              onSplash: () => {
-                if (soundOn.current) play('drop');
-              },
-            }}
-          />
-        </div>
-      )}
+    <footer ref={el} className="site-footer" data-live={seen || undefined}>
+      <div className="site-footer__sky" aria-hidden="true">
+        <span className="site-footer__base" />
+        {Array.from({ length: CRESTS }, (_, i) => (
+          <span key={i} className="site-footer__crest" />
+        ))}
+      </div>
 
       <div className="site-footer__bar">
         <p className="site-footer__copy">© {new Date().getFullYear()} Oscar Cheung</p>
