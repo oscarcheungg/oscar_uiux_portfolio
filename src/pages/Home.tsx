@@ -213,8 +213,8 @@ export function Home() {
               <a className="intro__link" href="https://www.unc.edu" target="_blank" rel="noreferrer">
                 @UNC-Chapel Hill.
                 {canHover && (
-                  <span className="intro__preview intro__preview--logo" aria-hidden="true">
-                    <img src="/home/unc-nc.png" alt="" width={300} height={235} />
+                  <span className="intro__preview" aria-hidden="true">
+                    <img src="/home/unc-campus.jpg" alt="" width={640} height={480} />
                   </span>
                 )}
               </a>
@@ -275,7 +275,7 @@ export function Home() {
             </li>
             <li style={{ '--i': 1 } as CSSProperties}>
               <span className="index__row index__row--soon" aria-disabled="true">
-                <span className="index__name">Play</span>
+                <span className="index__name">Sidequests</span>
                 <span className="index__year">coming soon</span>
               </span>
             </li>

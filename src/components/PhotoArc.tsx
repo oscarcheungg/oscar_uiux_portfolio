@@ -285,7 +285,7 @@ function startWake(tile: HTMLElement, stage: HTMLElement, wake: Wake) {
   const h = frame.offsetHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const dark = document.documentElement.dataset.theme === 'dark';
-  // The pond's ripple blue (see drawRipples in the koi renderer).
+  // A soft slate blue, quieter than the pond's water glyphs.
   const BLUE = dark ? [190, 225, 255] : [70, 120, 170];
 
   const canvas = document.createElement('canvas');

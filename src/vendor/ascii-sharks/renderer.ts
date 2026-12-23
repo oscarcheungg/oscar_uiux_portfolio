@@ -43,6 +43,34 @@ const EDGE_HEAVY = ":;";
 const EDGE_LIGHT = ".',`";
 
 
+/** Portfolio addition: the water's surface. Glyph pairs for a wave crest by
+    the way its front runs (across, down-right, up-down, down-left). */
+const WAVE_LEVELS = 6;
+/** Below this height the surface reads as still. */
+const WAVE_MIN = 0.045;
+/** How fast ripples travel (cells² per step, across) and how soon they settle. */
+const WAVE_C2 = 0.04;
+const WAVE_DAMP = 0.982;
+const WAVE_STEP = 1 / 60;
+const WAVE_STRONG = [
+  ["=", "~"],
+  ["\\", "\\"],
+  ["|", "!"],
+  ["/", "/"],
+];
+const WAVE_SOFT = [
+  ["~", "-"],
+  ["\\", "`"],
+  [":", "'"],
+  ["/", ","],
+];
+const WAVE_FAINT = [".", "·"];
+/** Portfolio addition: the wake a koi parts the water into. How far behind
+    it the wake reaches, in body lengths, and how wide the V opens (the
+    sideways slide as a share of the koi's speed). */
+const WAKE_REACH = 1.5;
+const WAKE_OPEN = 0.2;
+
 const FLAG_BODY = 1;
 const FLAG_EDGE = 2;
 const FLAG_FIN = 3;
@@ -395,8 +423,23 @@ export class AsciiRenderer {
   private light: boolean;
   private transparent: boolean;
   private fixedCell: number | undefined;
-  /** Portfolio addition: ripple rings spreading from each click. */
-  private ripples: { x: number; y: number; t: number }[] = [];
+  /** Portfolio addition: the water's surface as a field of heights that
+      ripples obey: a disturbance spreads out in rings and settles. The
+      pointer stirs it like a hand drawn through water, the koi push it as
+      they swim, and a click drops into it. Crests are drawn as blue
+      glyphs. */
+  private wave = new Float32Array(0);
+  private wavePrev = new Float32Array(0);
+  private waveNext = new Float32Array(0);
+  private waveAcc = 0;
+  private waveFrom: { x: number; y: number } | null = null;
+  /** Portfolio addition: each koi parts the water as it swims. Pieces of
+      wake leave its shoulders on both sides, slide outwards and fade, so a
+      thin V trails behind it. `dir` is the way that arm of the V runs. */
+  private wake: { x: number; y: number; vx: number; vy: number; age: number; life: number; dir: number }[] = [];
+  private wakeFrom: { x: number; y: number }[] = [];
+  private waveCells: number[][] = Array.from({ length: WAVE_LEVELS }, () => []);
+  private waveStyles: string[];
 
   constructor(private canvas: HTMLCanvasElement, options: RenderOptions = {}) {
     this.light = options.theme === "light";
@@ -405,6 +448,10 @@ export class AsciiRenderer {
     this.fishStyles = FISH_ALPHAS.map((a) =>
       this.light ? `rgba(15,13,13,${(a * 0.4).toFixed(3)})` : `rgba(230,238,255,${a})`,
     );
+    this.waveStyles = Array.from({ length: WAVE_LEVELS }, (_, l) => {
+      const a = ((l + 1) / WAVE_LEVELS) * (this.light ? 0.9 : 1);
+      return this.light ? `rgba(13,153,255,${a.toFixed(3)})` : `rgba(120,195,255,${a.toFixed(3)})`;
+    });
     const ctx = canvas.getContext("2d", { alpha: this.transparent });
     if (!ctx) throw new Error("2D canvas unavailable");
     this.ctx = ctx;
@@ -455,6 +502,10 @@ export class AsciiRenderer {
       this.energy = new Float32Array(n);
       this.energyTmp = new Float32Array(n);
       this.heat = new Float32Array(n);
+      this.wave = new Float32Array(n);
+      this.wavePrev = new Float32Array(n);
+      this.waveNext = new Float32Array(n);
+      this.waveFrom = null;
       this.bucketOf = new Uint8Array(n);
       this.bucketOrder = new Int32Array(n);
       this.sharkFlag = new Uint8Array(n);
@@ -500,6 +551,7 @@ export class AsciiRenderer {
     this.rasterizeSharks(world.sharks, t);
     this.depositWake(world);
     this.diffuse(dt);
+    this.stirWater(world, dt);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (this.transparent) ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -514,7 +566,7 @@ export class AsciiRenderer {
     ctx.textBaseline = "middle";
 
     this.drawHeat();
-    this.drawRipples(t);
+    this.drawWater(t);
     this.drawFish();
     this.drawSharks(t);
   }
@@ -549,8 +601,9 @@ export class AsciiRenderer {
         this.stamp(this.energy, e.x, e.y, 3, 0.9);
       } else {
         this.stamp(this.energy, e.x, e.y, 6, 1.4);
-        this.ripples.push({ x: e.x, y: e.y, t: world.time });
-        if (this.ripples.length > 8) this.ripples.shift();
+        // A click drops into the water: one ring of the surface's own
+        // glyphs spreads out from it.
+        this.disturb(e.x, e.y, 1.7, 2.2);
       }
     }
     world.events.length = 0;
@@ -593,6 +646,199 @@ export class AsciiRenderer {
     this.energyTmp = energy;
     const heatDecay = Math.exp(-dt * 2.2);
     for (let i = 0; i < heat.length; i++) heat[i] *= heatDecay;
+  }
+
+  // ── the water's surface ────────────────────────────────────────────
+
+  /** Push the surface up in a soft round bump, `radius` cells wide. */
+  private disturb(x: number, y: number, amount: number, radius: number) {
+    const { cols, rows, cw, ch, wave } = this;
+    const c0 = Math.floor(x / cw);
+    const r0 = Math.floor(y / ch);
+    const reach = Math.ceil(radius * 2);
+    const tall = ch / cw;
+    for (let r = r0 - reach; r <= r0 + reach; r++) {
+      for (let c = c0 - reach; c <= c0 + reach; c++) {
+        if (c < 1 || r < 1 || c >= cols - 1 || r >= rows - 1) continue;
+        const dc = c - c0;
+        const dr = (r - r0) * tall;
+        wave[r * cols + c] += amount * Math.exp(-(dc * dc + dr * dr) / (radius * radius));
+      }
+    }
+  }
+
+  /**
+   * Everything that moves the water this frame, then the ripples themselves.
+   * The pointer stirs every cell its path crossed since the last frame, the
+   * harder the faster it went; a still pointer leaves the water alone.
+   */
+  private stirWater(world: World, dt: number) {
+    const { cw } = this;
+    const p = world.pointer;
+    if (!p.active) {
+      this.waveFrom = null;
+    } else if (!this.waveFrom) {
+      this.waveFrom = { x: p.x, y: p.y };
+    } else {
+      const from = this.waveFrom;
+      const dx = p.x - from.x;
+      const dy = p.y - from.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= 1.5) {
+        const steps = Math.min(60, Math.max(1, Math.ceil(dist / (cw * 1.5))));
+        const amount = clamp(dist / 110, 0.05, 0.17);
+        for (let k = 1; k <= steps; k++) {
+          this.disturb(from.x + (dx * k) / steps, from.y + (dy * k) / steps, amount, 1.3);
+        }
+        from.x = p.x;
+        from.y = p.y;
+      }
+    }
+
+    this.waveAcc = Math.min(this.waveAcc + dt, WAVE_STEP * 3);
+    while (this.waveAcc >= WAVE_STEP) {
+      this.waveAcc -= WAVE_STEP;
+      // Koi push a little water ahead of them and sweep more with the tail.
+      for (const sh of world.sharks) {
+        const push = Math.min(0.045, 0.008 + sh.speed * 0.0003);
+        this.disturb(sh.nodes[0], sh.nodes[1], push, 1.4);
+        const tail = (SHARK_NODES - 2) * 2;
+        this.disturb(sh.nodes[tail], sh.nodes[tail + 1], push * 1.3, 1.2);
+      }
+      this.partWater(world);
+      this.stepWater();
+    }
+  }
+
+  /**
+   * The koi's wakes. Every cell or so a koi travels, it leaves a piece of
+   * wake at each shoulder, moving straight out from its side. A koi that is
+   * barely moving leaves nothing.
+   */
+  private partWater(world: World) {
+    const { cw, wake, wakeFrom } = this;
+    const SHOULDER = 4;
+    world.sharks.forEach((sh, n) => {
+      const sx = sh.nodes[SHOULDER * 2];
+      const sy = sh.nodes[SHOULDER * 2 + 1];
+      const from = (wakeFrom[n] ??= { x: sx, y: sy });
+      const moved = Math.hypot(sx - from.x, sy - from.y);
+      if (moved < cw) return;
+      from.x = sx;
+      from.y = sy;
+      // A jump (the pond was resized, the koi re-seeded) is not swimming.
+      if (moved > cw * 8 || sh.speed < 6) return;
+      let hx = sh.nodes[0] - sx;
+      let hy = sh.nodes[1] - sy;
+      const hl = Math.hypot(hx, hy) || 1;
+      hx /= hl;
+      hy /= hl;
+      const reach = sh.length * 0.085 + cw * 0.5;
+      // Slow or fast, the wake keeps one shape: it lasts as long as the koi
+      // takes to swim its reach, and opens in step with its speed.
+      const life = clamp((WAKE_REACH * sh.length) / sh.speed, 2, 10);
+      const spread = sh.speed * WAKE_OPEN;
+      for (const side of [-1, 1]) {
+        const px = -hy * side;
+        const py = hx * side;
+        // The arm runs back from the koi and out to its side.
+        const ax = -hx * sh.speed + px * spread;
+        const ay = -hy * sh.speed + py * spread;
+        wake.push({
+          x: sx + px * reach,
+          y: sy + py * reach,
+          vx: px * spread,
+          vy: py * spread,
+          age: 0,
+          life,
+          dir: ((Math.round(Math.atan2(ay, ax) / (Math.PI / 4)) % 4) + 4) % 4,
+        });
+      }
+    });
+    let keep = 0;
+    for (const w of wake) {
+      w.age += WAVE_STEP;
+      if (w.age >= w.life) continue;
+      w.x += w.vx * WAVE_STEP;
+      w.y += w.vy * WAVE_STEP;
+      wake[keep++] = w;
+    }
+    wake.length = keep;
+  }
+
+  /** One tick of the ripples: each cell is pulled towards its neighbours,
+      overshoots, and loses a little height every time. Cells are taller
+      than they are wide, so ripples travel fewer rows than columns and
+      stay round on screen. */
+  private stepWater() {
+    const { cols, rows, wave: cur, wavePrev: prev, waveNext: next } = this;
+    const cx = WAVE_C2;
+    const cy = WAVE_C2 * (this.cw / this.ch) ** 2;
+    for (let r = 1; r < rows - 1; r++) {
+      for (let i = r * cols + 1, end = r * cols + cols - 1; i < end; i++) {
+        const h = cur[i];
+        next[i] =
+          (2 * h - prev[i] + cx * (cur[i - 1] + cur[i + 1] - 2 * h) + cy * (cur[i - cols] + cur[i + cols] - 2 * h)) *
+          WAVE_DAMP;
+      }
+    }
+    this.wavePrev = cur;
+    this.wave = next;
+    this.waveNext = prev;
+  }
+
+  /**
+   * The crests as glyphs: strokes that run along each wave front where the
+   * water stands highest, thinning to dots where it is nearly still, each
+   * cell flickering between two glyphs on its own clock. Troughs are left
+   * empty, which is what makes the rings read. Koi and fry swim over it.
+   */
+  private drawWater(t: number) {
+    const { ctx, cols, rows, cw, ch, wave, dotPhase, sharkFlag, fishStamp, frameId, waveCells } = this;
+    for (const cells of waveCells) cells.length = 0;
+    for (let r = 1; r < rows - 1; r++) {
+      for (let i = r * cols + 1, end = r * cols + cols - 1; i < end; i++) {
+        const h = wave[i];
+        if (h < WAVE_MIN || sharkFlag[i] || fishStamp[i] === frameId) continue;
+        waveCells[clamp(Math.floor(Math.min(0.999, h * 2.6) * WAVE_LEVELS), 0, WAVE_LEVELS - 1)].push(i);
+      }
+    }
+    const squash = cw / ch;
+    for (let level = 0; level < WAVE_LEVELS; level++) {
+      const cells = waveCells[level];
+      if (!cells.length) continue;
+      ctx.fillStyle = this.waveStyles[level];
+      for (const i of cells) {
+        const flick = Math.sin(t * 6 + dotPhase[i]) > 0 ? 1 : 0;
+        let glyph: string;
+        if (level === 0) {
+          glyph = WAVE_FAINT[flick];
+        } else {
+          // The front runs across the slope.
+          const gx = wave[i + 1] - wave[i - 1];
+          const gy = (wave[i + cols] - wave[i - cols]) * squash;
+          const dir = ((Math.round(Math.atan2(gx, -gy) / (Math.PI / 4)) % 4) + 4) % 4;
+          glyph = (level < 3 ? WAVE_SOFT : WAVE_STRONG)[dir][flick];
+        }
+        ctx.fillText(glyph, (i % cols) * cw + cw / 2, ((i / cols) | 0) * ch + ch / 2 + 1);
+      }
+    }
+
+    // The koi's wakes: a stroke along each arm of the V while it is fresh,
+    // a dot as it fades. Kept to the fainter half of the blues.
+    let style = -1;
+    for (const w of this.wake) {
+      const c = Math.floor(w.x / cw);
+      const r = Math.floor(w.y / ch);
+      if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+      const i = r * cols + c;
+      if (sharkFlag[i] || fishStamp[i] === frameId) continue;
+      const left = 1 - w.age / w.life;
+      const level = Math.min(4, Math.floor(left * 5));
+      if (level !== style) ctx.fillStyle = this.waveStyles[(style = level)];
+      const glyph = left > 0.6 ? WAVE_SOFT[w.dir][0] : left > 0.3 ? WAVE_SOFT[w.dir][1] : WAVE_FAINT[0];
+      ctx.fillText(glyph, c * cw + cw / 2, r * ch + ch / 2 + 1);
+    }
   }
 
   // ── sharks ──────────────────────────────────────────────────────────
@@ -1037,42 +1283,6 @@ export class AsciiRenderer {
       ctx.fillStyle = this.fishStyles[b];
       for (const i of bucket) {
         ctx.fillText("-", (i % cols) * cw + cw / 2, ((i / cols) | 0) * ch + ch / 2 + 1);
-      }
-    }
-  }
-
-  /**
-   * Portfolio addition: three rings of glyphs spread out from each click and
-   * fade, under the fish and koi so they swim across them.
-   */
-  private drawRipples(t: number) {
-    const { ctx, cols, rows, cw, ch, sharkFlag } = this;
-    const LIFE = 2.4;
-    const SPEED = 95;
-    this.ripples = this.ripples.filter((r) => t - r.t < LIFE);
-    for (const rp of this.ripples) {
-      const age = t - rp.t;
-      const fade = 1 - age / LIFE;
-      for (let k = 0; k < 3; k++) {
-        const radius = (age - k * 0.28) * SPEED;
-        if (radius <= 2) continue;
-        const a = fade * (1 - k * 0.28);
-        ctx.fillStyle = this.light ? `rgba(70,120,170,${(a * 0.75).toFixed(3)})` : `rgba(190,225,255,${(a * 0.85).toFixed(3)})`;
-        const glyph = k === 0 ? "o" : k === 1 ? "°" : "·";
-        const c0 = Math.max(0, Math.floor((rp.x - radius - cw) / cw));
-        const c1 = Math.min(cols - 1, Math.ceil((rp.x + radius + cw) / cw));
-        const r0 = Math.max(0, Math.floor((rp.y - radius - ch) / ch));
-        const r1 = Math.min(rows - 1, Math.ceil((rp.y + radius + ch) / ch));
-        for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            const cx = c * cw + cw / 2;
-            const cy = r * ch + ch / 2;
-            const d = Math.hypot(cx - rp.x, cy - rp.y);
-            if (Math.abs(d - radius) > cw * 0.6) continue;
-            if (sharkFlag[r * cols + c]) continue;
-            ctx.fillText(glyph, cx, cy + 1);
-          }
-        }
       }
     }
   }

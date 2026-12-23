@@ -100,6 +100,26 @@ html[data-theme='dark'] .site-footer {
   }
 }
 
+/* The pond's water, faint in the blue: blue glyphs that ripple where the
+   pointer passes (see Footer.tsx). It thins out towards the top with the
+   blue, and never takes a click. */
+.site-footer__water {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40px, #000 150px);
+  mask-image: linear-gradient(to bottom, transparent 40px, #000 150px);
+}
+
+/* The engine reads its glyph face from the canvas's font-family. */
+.site-footer__ripples {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+}
+
 /* Copyright and links, along the bottom of the glass. */
 .site-footer__bar {
   position: absolute;

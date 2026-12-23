@@ -7,8 +7,11 @@ import './ocean.css';
 
 /* The whole homepage as a koi pond in ASCII: koi glide freely behind
    everything, among small schools of fry drifting on the current. The koi
-   wander over to look at the pointer. Click the water and it's feeding time:
-   rings ripple out from the spot with a soft drop sound (when sound is on),
+   wander over to look at the pointer. The water's surface ripples in blue
+   glyphs: the pointer leaves a slow wake like a hand drawn through it, and
+   the koi push it as they swim. Click the water and it's feeding time:
+   a ring of the same blue glyphs spreads from the spot with a soft drop
+   sound (when sound is on),
    the fry scatter and the koi hurry over. Click a koi itself and it says
    something (see KoiLine). Clicks on links and buttons are left alone. It follows the
    lights switch: light ink koi on the white page, a dark night pond with

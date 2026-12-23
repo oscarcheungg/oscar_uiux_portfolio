@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { AsciiOcean } from '../vendor/ascii-sharks/react';
 import { PROFILE } from '../home/config';
+import { usePrefs } from '../lib/prefs';
+import { PHONE, useMediaQuery } from '../lib/useMediaQuery';
 import './footer.css';
 
 /* The footer: the bottom of the page fills with one even light blue, the
@@ -8,6 +11,10 @@ import './footer.css';
    slow clock, the way an aurora's edge does. The colour never changes;
    only where the edge sits. Along the bottom, the copyright and the ways
    to reach me.
+
+   In the blue, faintly, the homepage pond's water: the same blue glyphs
+   trail behind the pointer and settle. Nothing else moves in it, and
+   phones leave it out.
 
    The edge is a row of soft crests in the same blue (see footer.css). They
    only move while the footer is on screen, and not at all for reduced
@@ -24,6 +31,9 @@ const LINKS = [
 const CRESTS = 7;
 
 export function Footer() {
+  const { lights } = usePrefs();
+  const theme = lights ? 'light' : 'dark';
+  const phone = useMediaQuery(PHONE);
   const el = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -42,6 +52,18 @@ export function Footer() {
           <span key={i} className="site-footer__crest" />
         ))}
       </div>
+
+      {!phone && (
+        <div className="site-footer__water" aria-hidden="true">
+          {/* A new surface per theme: the engine keeps its first options. */}
+          <AsciiOcean
+            key={theme}
+            className="site-footer__ripples"
+            sharks={[]}
+            options={{ theme, transparent: true, cellWidth: 8, fishCount: 0, canSplash: () => false }}
+          />
+        </div>
+      )}
 
       <div className="site-footer__bar">
         <p className="site-footer__copy">© {new Date().getFullYear()} Oscar Cheung</p>
