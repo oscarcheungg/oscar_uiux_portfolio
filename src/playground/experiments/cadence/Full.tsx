@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Runner, loadRunner } from './runner';
-import { Scene, fit, isDark, linger, makeScene, watch } from './scene';
+import { Scene, fit, linger, makeScene, watch } from './scene';
 import './cadence.css';
 
 /* The sheet follows the hand exactly, glides a little when let go, and comes
@@ -167,12 +167,12 @@ export default function Full() {
     };
 
     const build = () => {
-      const [w, h, dpr, dark] = [root.clientWidth, root.clientHeight, window.devicePixelRatio, isDark()];
-      const now = [w, h, dpr, dark].join();
+      const [w, h, dpr] = [root.clientWidth, root.clientHeight, window.devicePixelRatio];
+      const now = [w, h, dpr].join();
       if (!runner || !w || !h || now === made) return;
       made = now;
       const was = scene;
-      scene = makeScene({ runner, w, h, dpr, dark });
+      scene = makeScene({ runner, w, h, dpr });
       fit(el, w, h, dpr);
       handle.style.width = `${scene.film.w}px`;
       handle.style.height = `${scene.film.h}px`;

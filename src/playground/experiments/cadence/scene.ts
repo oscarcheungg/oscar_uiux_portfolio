@@ -30,7 +30,6 @@ export interface SceneOptions {
   w: number;
   h: number;
   dpr: number;
-  dark: boolean;
   /* The card's face: a shorter piece of paper, whole, with the sheet
      always on it. */
   close?: boolean;
@@ -38,7 +37,7 @@ export interface SceneOptions {
 
 const INK: Rgb = [6, 6, 7];
 
-export function makeScene({ runner, w, h, dpr, dark, close = false }: SceneOptions): Scene {
+export function makeScene({ runner, w, h, dpr, close = false }: SceneOptions): Scene {
   const px = (n: number) => Math.round(n * dpr);
 
   const body = close ? Math.min(h * 0.58, w * 0.54) : Math.min(h * 0.5, w * 0.46, 330);
@@ -78,7 +77,7 @@ export function makeScene({ runner, w, h, dpr, dark, close = false }: SceneOptio
   const first = -turns;
 
   const hip = Math.round(printW * 0.525);
-  const bare = makePaper(px(w), px(h), paperX, paperY, paperW, paperH, dpr, dark);
+  const bare = makePaper(px(w), px(h), paperX, paperY, paperW, paperH, dpr);
   const base = canvas(px(w), px(h));
   {
     const ctx = base.getContext('2d')!;
@@ -94,24 +93,24 @@ export function makeScene({ runner, w, h, dpr, dark, close = false }: SceneOptio
     path.roundRect(0, 0, filmW, filmH, round);
     ctx.save();
     ctx.clip(path);
-    ctx.fillStyle = dark ? 'rgba(214, 222, 226, 0.08)' : 'rgba(120, 138, 146, 0.05)';
+    ctx.fillStyle = 'rgba(120, 138, 146, 0.05)';
     ctx.fillRect(0, 0, filmW, filmH);
-    ctx.drawImage(printRidges(g, filmW, filmH, dark), 0, 0);
+    ctx.drawImage(printRidges(g, filmW, filmH), 0, 0);
     // The cut edge: dark outside, a hair of light within.
     ctx.lineWidth = Math.max(1, px(0.5)) * 2;
-    ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.34)' : 'rgba(30, 40, 44, 0.3)';
+    ctx.strokeStyle = 'rgba(30, 40, 44, 0.3)';
     ctx.stroke(path);
     ctx.restore();
   }
 
-  const gloss = makeGloss(filmW, filmH, dark);
+  const gloss = makeGloss(filmW, filmH);
 
   // Its shadow falls outside it only, so the print under it stays bright.
   const spread = px(40);
   const shadow = (blur: number, y: number, alpha: number) => {
     const c = canvas(filmW + spread * 2, filmH + spread * 2);
     const ctx = c.getContext('2d')!;
-    ctx.shadowColor = `rgba(16, 22, 24, ${dark ? alpha * 1.8 : alpha})`;
+    ctx.shadowColor = `rgba(16, 22, 24, ${alpha})`;
     ctx.shadowBlur = px(blur);
     ctx.shadowOffsetY = px(y);
     ctx.beginPath();
@@ -191,18 +190,13 @@ export function fit(el: HTMLCanvasElement, w: number, h: number, dpr: number) {
   el.style.height = `${el.height / dpr}px`;
 }
 
-export const isDark = () => document.documentElement.dataset.theme === 'dark';
-
-/* Calls back whenever the box, the screen's density or the theme changes. */
+/* Calls back whenever the box or the screen's density changes. */
 export function watch(el: HTMLElement, change: () => void) {
   const size = new ResizeObserver(change);
   size.observe(el);
-  const theme = new MutationObserver(change);
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', change);
   return () => {
     size.disconnect();
-    theme.disconnect();
     window.removeEventListener('resize', change);
   };
 }

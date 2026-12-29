@@ -117,7 +117,7 @@ export function printBand(g: Grid, runner: Runner, w: number, h: number, ground:
 
 /* The ridges, as light on the sheet: each is bright along its upper side and
    turns away from the light towards the groove below. */
-export function printRidges(g: Grid, w: number, h: number, dark: boolean) {
+export function printRidges(g: Grid, w: number, h: number) {
   const out = canvas(w, h);
   const ctx = out.getContext('2d')!;
   const image = ctx.createImageData(out.width, out.height);
@@ -127,7 +127,7 @@ export function printRidges(g: Grid, w: number, h: number, dark: boolean) {
       const light = Math.cos((t - 0.28) * Math.PI * 2);
       const c = light > 0 ? 255 : 20;
       image.data[i] = image.data[i + 1] = image.data[i + 2] = c;
-      image.data[i + 3] = light > 0 ? light * (dark ? 26 : 46) : -light * 22;
+      image.data[i + 3] = light > 0 ? light * 46 : -light * 22;
     }
   }
   ctx.putImageData(image, 0, 0);

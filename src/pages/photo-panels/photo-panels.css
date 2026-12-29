@@ -29,10 +29,6 @@
   object-fit: cover;
 }
 
-html[data-theme='dark'] .pp__panel {
-  filter: brightness(0.86);
-}
-
 .pp[data-open]:focus-visible {
   box-shadow: inset 0 0 0 2px var(--blue);
 }

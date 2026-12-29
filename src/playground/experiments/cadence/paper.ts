@@ -19,7 +19,7 @@ function clouds(w: number, h: number, size: number, any: () => number) {
 }
 
 /* The paper lying on the table, shadow and all, in a picture `w` by `h`. */
-export function makePaper(w: number, h: number, x: number, y: number, pw: number, ph: number, dpr: number, dark: boolean) {
+export function makePaper(w: number, h: number, x: number, y: number, pw: number, ph: number, dpr: number) {
   const px = (n: number) => n * dpr;
   let seed = 23;
   const any = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -31,7 +31,7 @@ export function makePaper(w: number, h: number, x: number, y: number, pw: number
     const image = ctx.createImageData(pw, ph);
     const drift = clouds(pw, ph, px(90), any);
     const pulp = clouds(pw, ph, px(5), any);
-    const tint = dark ? [221, 220, 215] : [252, 251, 248];
+    const tint = [252, 251, 248];
     for (let j = 0, i = 0; j < ph; j++) {
       for (let k = 0; k < pw; k++, i += 4) {
         const tone = drift(k, j) * 1.3 + pulp(k, j) * 1.1 + (any() + any() - 1) * 3.2;
@@ -66,7 +66,7 @@ export function makePaper(w: number, h: number, x: number, y: number, pw: number
   const ctx = out.getContext('2d')!;
   ctx.fillStyle = '#000';
   const cast = (blur: number, down: number, alpha: number, shape: () => void) => {
-    ctx.shadowColor = `rgba(24, 22, 18, ${dark ? Math.min(1, alpha * 3) : alpha})`;
+    ctx.shadowColor = `rgba(24, 22, 18, ${alpha})`;
     ctx.shadowBlur = px(blur);
     ctx.shadowOffsetY = px(down);
     ctx.beginPath();
@@ -85,7 +85,7 @@ export function makePaper(w: number, h: number, x: number, y: number, pw: number
   ctx.shadowColor = 'transparent';
   // Its thickness, seen along the near edge.
   const thick = Math.max(1, Math.round(px(0.75)));
-  ctx.fillStyle = dark ? '#a5a39d' : '#d3d0c9';
+  ctx.fillStyle = '#d3d0c9';
   ctx.fillRect(x, y + thick, pw, ph);
   ctx.drawImage(stock, x, y);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
@@ -95,11 +95,11 @@ export function makePaper(w: number, h: number, x: number, y: number, pw: number
 
 /* One soft reflection on the film, drawn wider than the film so it can slip
    across it. */
-export function makeGloss(w: number, h: number, dark: boolean) {
+export function makeGloss(w: number, h: number) {
   const out = canvas(Math.round(w * 1.5), h);
   const ctx = out.getContext('2d')!;
   const light = ctx.createLinearGradient(w * 0.45, 0, w * 0.45 + w * 0.62, h * 0.3);
-  const peak = dark ? 0.06 : 0.075;
+  const peak = 0.075;
   light.addColorStop(0, 'rgba(255, 255, 255, 0)');
   light.addColorStop(0.3, `rgba(255, 255, 255, ${peak * 0.55})`);
   light.addColorStop(0.62, `rgba(255, 255, 255, ${peak})`);

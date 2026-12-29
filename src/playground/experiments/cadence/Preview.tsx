@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { PreviewProps } from '../../types';
 import { Runner, loadRunner } from './runner';
-import { Scene, fit, isDark, makeScene, watch } from './scene';
+import { Scene, fit, makeScene, watch } from './scene';
 
 /* The card's face: the same band and sheet, whole. The sheet drifts slowly
    across the paper and back while the card is awake. A mouse over the card
@@ -91,12 +91,12 @@ export function Preview({ awake }: PreviewProps) {
     };
 
     const build = () => {
-      const [w, h, dpr, dark] = [root.clientWidth, root.clientHeight, window.devicePixelRatio, isDark()];
-      const key = [w, h, dpr, dark].join();
+      const [w, h, dpr] = [root.clientWidth, root.clientHeight, window.devicePixelRatio];
+      const key = [w, h, dpr].join();
       if (!runner || !w || !h || key === made) return;
       made = key;
       const at = scene ? (x - from) / scene.pose : 0;
-      scene = makeScene({ runner, w, h, dpr, dark, close: true });
+      scene = makeScene({ runner, w, h, dpr, close: true });
       fit(el, w, h, dpr);
       from = scene.rest;
       reach = Math.max(0, scene.across);

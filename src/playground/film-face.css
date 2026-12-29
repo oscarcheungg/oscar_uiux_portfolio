@@ -5,8 +5,3 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* Its ground is in the picture, so with the lights off the whole of it dims. */
-html[data-theme='dark'] .film-face {
-  filter: brightness(0.66);
-}

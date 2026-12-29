@@ -30,6 +30,13 @@ interface Track {
 
 const TRACKS: Track[] = [
   {
+    title: '在同一片气候里相爱',
+    by: '房東的貓',
+    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/c7/04/a3c70403-bdd3-5e47-e6d3-8b16f587283f/1200220467709.jpg/600x600bb.jpg',
+    audio: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/65/85/836585b2-e578-5e18-0d16-31e5deb7ce45/mzaf_18201950070858764914.plus.aac.p.m4a',
+    link: 'https://music.apple.com/us/album/%E5%9C%A8%E5%90%8C%E4%B8%80%E7%89%87%E6%B0%94%E5%80%99%E9%87%8C%E7%9B%B8%E7%88%B1/6832802736?i=6832802737',
+  },
+  {
     title: 'SunShower',
     by: 'Dailog',
     cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c3/e8/7e/c3e87e6a-88ef-84b3-2c0c-182c522dc7a2/4896043655804.jpg/600x600bb.jpg',
@@ -84,13 +91,6 @@ const TRACKS: Track[] = [
     cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/07/b1/d0/07b1d01f-eada-50a5-bdf5-f3f86b1de566/198704622366_Cover.jpg/600x600bb.jpg',
     audio: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/60/95/61/6095615d-60af-1d3c-d13d-fc061f45f0dd/mzaf_1068238861880856080.plus.aac.p.m4a',
     link: 'https://music.apple.com/us/album/what-you-want/1832031331?i=1832031341',
-  },
-  {
-    title: '在同一片气候里相爱',
-    by: '房東的貓',
-    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a3/c7/04/a3c70403-bdd3-5e47-e6d3-8b16f587283f/1200220467709.jpg/600x600bb.jpg',
-    audio: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/65/85/836585b2-e578-5e18-0d16-31e5deb7ce45/mzaf_18201950070858764914.plus.aac.p.m4a',
-    link: 'https://music.apple.com/us/album/%E5%9C%A8%E5%90%8C%E4%B8%80%E7%89%87%E6%B0%94%E5%80%99%E9%87%8C%E7%9B%B8%E7%88%B1/6832802736?i=6832802737',
   },
 ];
 

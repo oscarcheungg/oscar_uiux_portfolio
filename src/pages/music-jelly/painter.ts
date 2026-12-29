@@ -17,7 +17,6 @@ in vec2 vOwn;
 in vec2 vSlope;
 in vec4 vJac;
 uniform vec3 tint;
-uniform float dark;
 out vec4 colour;
 float box(vec2 p, vec2 half_, float r) {
   vec2 q = abs(p) - half_ + r;
@@ -72,14 +71,14 @@ void main() {
   /* Close under it, and a longer soft one the way the light goes. */
   float near = blurred(p - vec2(0.008, 0.02), vec2(0.485), 0.022, 0.18);
   float far = blurred(p - vec2(0.05, 0.085), vec2(0.45), 0.055, 0.16);
-  float s = max(near * 0.36, far * 0.5) * mix(1.0, 1.5, dark);
-  vec3 c = tint * tint * vec3(0.36, 0.36, 0.42) * mix(1.0, 0.25, dark);
+  float s = max(near * 0.36, far * 0.5);
+  vec3 c = tint * tint * vec3(0.36, 0.36, 0.42);
   /* Light that came through, gathered by the curve of the far edge. */
   float lit = smoothstep(0.0, 0.035, shape(p)) * (1.0 - smoothstep(0.045, 0.12, shape(p - vec2(0.02, 0.03))));
   lit *= smoothstep(0.15, 0.6, p.x * 0.8 + p.y);
   vec3 through = mix(tint, vec3(1.0), 0.25);
   float a = s;
-  c = mix(c, through, lit * mix(0.8, 0.4, dark));
+  c = mix(c, through, lit * 0.8);
   colour = vec4(c * a, a);
 }`;
 
@@ -178,8 +177,7 @@ void main() {
   seen = mix(seen, tint * (0.25 + 0.8 * dot(behind, vec3(0.3, 0.55, 0.15))), 0.06);
   /* What the jelly itself gives back of the light inside it. */
   vec3 milk = mix(mix(tint, strong, 0.45), pale, smoothstep(0.05, 1.1, along)) * mix(0.9, 1.06, along);
-  milk = mix(milk, mix(strong * strong, tint, along) * mix(0.26, 0.5, smoothstep(0.0, 1.0, along)), dark);
-  vec3 c = mix(seen, milk, mix(0.1, 0.12, thin) * mix(1.0, 3.0, dark));
+  vec3 c = mix(seen, milk, mix(0.1, 0.12, thin));
 
   /* What is set in it, a little way down: a slope shows it from the side,
      and over the edge there is only jelly to see. */
@@ -202,7 +200,7 @@ void main() {
     c = mix(c, vec3(0.05), 0.6 * clamp(0.5 - (far - 0.145) / la, 0.0, 1.0));
     c = mix(c, art, clamp(0.5 - (far - 0.14) / la, 0.0, 1.0));
     /* Jelly lies over it too. */
-    c = mix(c, milk, disc.a * mix(0.07, 0.035, dark));
+    c = mix(c, milk, disc.a * 0.07);
     c = mix(gel, c, in_);
     c = mix(c, c * mix(strong, vec3(0.5), 0.3), under * (1.0 - key) * 0.3);
   } else {
@@ -215,14 +213,14 @@ void main() {
     vec3 photo = cover(q / 0.85 + 0.5);
     photo *= 1.0 - 0.62 * smoothstep(0.42, 1.0, uv.y);
     c = mix(c, photo, clamp(0.5 - edge / ea, 0.0, 1.0));
-    c = mix(c, milk, 0.05 * (1.0 - dark));
+    c = mix(c, milk, 0.05);
   }
 
   if (key > 0.0) {
-    vec3 drop = mix(c, mix(pale, vec3(1.0), 0.45 + 0.3 * lit), mix(0.5, 0.12 + 0.08 * lit, dark));
+    vec3 drop = mix(c, mix(pale, vec3(1.0), 0.45 + 0.3 * lit), 0.5);
     drop = mix(drop, blue, 0.18 * inkBlue);
     c = mix(c, drop, key);
-    vec3 sign = mix(mix(vec3(0.08, 0.085, 0.1), vec3(0.95), dark), blue, inkBlue);
+    vec3 sign = mix(vec3(0.08, 0.085, 0.1), blue, inkBlue);
     c = mix(c, sign, ink * key);
   }
 
@@ -243,11 +241,11 @@ void main() {
   c *= mix(vec3(1.0), strong, roll * (0.28 + 0.4 * max(-faces, 0.0)));
   c *= 1.0 + 0.5 * dot(bend, vec2(-0.5, -0.86));
   float out_ = smoothstep(-0.12, -0.035, d) * (1.0 - smoothstep(-0.03, -0.004, d)) * smoothstep(0.0, 0.9, dot(way, vec2(0.5, 0.86)));
-  c = mix(c, mix(tint, vec3(1.0), 0.5), out_ * mix(0.75, 0.25, dark));
+  c = mix(c, mix(tint, vec3(1.0), 0.5), out_ * 0.75);
 
   /* The wet surface: the sky, faintly, and most where it is seen edge on. */
   float edge_ = pow(1.0 - N.z, 3.0) * (1.0 - key);
-  c = mix(c, vec3(1.0), edge_ * mix(0.4, 0.12, dark) * (0.3 + 0.7 * smoothstep(0.3, -0.7, N.y)));
+  c = mix(c, vec3(1.0), edge_ * 0.4 * (0.3 + 0.7 * smoothstep(0.3, -0.7, N.y)));
   /* Then the window, wrapped round the corner nearest it, with a smaller
      glint further along and a thin one back from the far side. A bend in the
      surface carries them off with it. */
@@ -255,7 +253,7 @@ void main() {
   /* Where it lies flat there is no way for it to face, and no light. */
   float round_ = tilt > 0.001 ? atan(N.y, N.x) : 0.0;
   float wet = glint(round_ + 2.2, tilt - 0.52, 0.62, 0.15) + 0.85 * glint(round_ + 1.18, tilt - 0.5, 0.13, 0.085) + 0.4 * glint(round_ - 0.85, tilt - 0.6, 0.5, 0.06);
-  c = mix(c, vec3(1.0), clamp(max(wet * (1.0 - key), keyWet * 0.8), 0.0, 1.0) * mix(0.9, 0.5, dark));
+  c = mix(c, vec3(1.0), clamp(max(wet * (1.0 - key), keyWet * 0.8), 0.0, 1.0) * 0.9);
   colour = vec4(clamp(c, 0.0, 1.0), 1.0) * body;
 }`;
 

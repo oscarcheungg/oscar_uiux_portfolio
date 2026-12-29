@@ -82,7 +82,6 @@ export class Jelly {
   private W = 0;
   private H = 0;
   private dpr = 1;
-  private dark = false;
   private ground: WebGLTexture | null = null;
   private record: WebGLTexture | null = null;
   private signs: WebGLTexture | null = null;
@@ -112,13 +111,7 @@ export class Jelly {
 
     const resized = new ResizeObserver(() => this.measure());
     resized.observe(root);
-    // The lights: the page's ground follows a moment later.
-    const lights = new MutationObserver(() => {
-      this.remake();
-      window.setTimeout(() => this.remake(), 60);
-    });
-    lights.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    this.watch = [resized, lights];
+    this.watch = [resized];
     // Type drawn before the page's font was here is drawn again.
     if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => this.remake());
     this.measure();
@@ -201,8 +194,7 @@ export class Jelly {
     this.world.wake();
   }
 
-  /* Everything that is drawn once and kept: made again for a new size or
-     with the lights changed. */
+  /* Everything that is drawn once and kept: made again for a new size. */
   private remake() {
     if (this.gone || !this.W) return;
     const before = this.painter;
@@ -214,12 +206,11 @@ export class Jelly {
       return;
     }
     const { painter, dpr } = this;
-    this.dark = document.documentElement.dataset.theme === 'dark';
     // The ground is kept until the new one is here.
     const kept = before === painter ? this.ground : null;
     this.ground = null;
     this.forget();
-    this.ground = kept ?? painter.picture(plainGround(this.dark), true);
+    this.ground = kept ?? painter.picture(plainGround(), true);
     // Measured lying square.
     this.widgets.forEach((w) => (w.style.transform = 'none'));
     const { w } = this.blocks[PLAYER];
@@ -440,7 +431,6 @@ export class Jelly {
     // Not yet in: an empty box.
     if (!this.placed && !now.plain) return;
     const size = [canvas.width, canvas.height];
-    const dark = this.dark ? 1 : 0;
     const next = art(painter, now.song.cover);
     // With no cover to be had there is only jelly there.
     const last = art(painter, this.was.cover) ?? next ?? this.ground;
@@ -449,12 +439,11 @@ export class Jelly {
     painter.begin(size[0], size[1]);
     blocks.forEach((b, i) => {
       lay(b, dpr, this.sheets[i]);
-      painter.draw('shadow', this.sheets[i], [], { size, dark, tint: this.tint });
+      painter.draw('shadow', this.sheets[i], [], { size, tint: this.tint });
     });
     blocks.forEach((b, i) =>
       painter.draw('jelly', this.sheets[i], [this.ground, last, next ?? last, this.words[i], this.record, this.signs], {
         size,
-        dark,
         tint: this.tint,
         turn,
         said: 1 - (1 - this.said) ** 3,

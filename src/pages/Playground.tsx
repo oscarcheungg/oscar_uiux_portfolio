@@ -326,7 +326,7 @@ function PieceCard({ piece, still, hint, onOpen }: PieceCardProps) {
 
   return (
     <div ref={ref} className="sq-card">
-      <Tile name={piece.name} chip={piece.kind} type={items[0].type} ground={useGround(piece.id)} hint={hint} worked={WORKED.includes(items[0].type)} onOpen={onOpen}>
+      <Tile name={piece.name} chip={piece.kind} type={items[0].type} ground={groundOf(piece.id)} hint={hint} worked={WORKED.includes(items[0].type)} onOpen={onOpen}>
         <Face piece={piece} live={near && visible && !still} />
       </Tile>
     </div>
@@ -339,15 +339,11 @@ function ExperimentCard({ experiment, still, hint, onOpen }: { experiment: Exper
   const { Preview } = experiment;
   return (
     <div ref={ref} className="sq-card">
-      <Tile name={experiment.name} chip={CONCEPT} type="experiment" ground={useGround(experiment.id)} hint={hint} worked={experiment.worked} onOpen={onOpen}>
+      <Tile name={experiment.name} chip={CONCEPT} type="experiment" ground={groundOf(experiment.id)} hint={hint} worked={experiment.worked} onOpen={onOpen}>
         <span className="sq-live" data-hands-on={experiment.worked || undefined}>{near && <Preview awake={visible && !still} />}</span>
       </Tile>
     </div>
   );
-}
-
-function useGround(id: string) {
-  return groundOf(id, usePrefs().lights);
 }
 
 /* What the stage says under a piece. */
@@ -428,7 +424,7 @@ function ExperimentWork({ experiment }: { experiment: Experiment }) {
       };
   return (
     <>
-      <Gallery slides={[slide]} ground={useGround(experiment.id)} />
+      <Gallery slides={[slide]} ground={groundOf(experiment.id)} />
       <Words name={experiment.name} text={experiment.text} />
     </>
   );
@@ -474,7 +470,7 @@ function PieceWork({ piece }: { piece: Piece }) {
 
   return (
     <>
-      <Gallery slides={slides} ground={useGround(piece.id)} at={at} onAt={setAt} />
+      <Gallery slides={slides} ground={groundOf(piece.id)} at={at} onAt={setAt} />
       <Words name={piece.name} text={piece.text} link={piece.link} />
     </>
   );

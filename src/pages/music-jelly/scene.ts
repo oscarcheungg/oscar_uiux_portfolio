@@ -142,9 +142,9 @@ export async function groundOf(box: HTMLElement): Promise<HTMLCanvasElement> {
 }
 
 /* What stands in for it until it is here. */
-export function plainGround(dark: boolean) {
+export function plainGround() {
   const [c, g] = sheet(1);
-  g.fillStyle = dark ? '#26262a' : '#f1f2f5';
+  g.fillStyle = '#f1f2f5';
   g.fillRect(0, 0, 1, 1);
   return c;
 }

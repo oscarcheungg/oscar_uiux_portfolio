@@ -28,14 +28,10 @@ const GROUNDS: Record<string, string> = {
 export const VEIL = 'rgba(214, 216, 221, 0.62)';
 const over = (layer: string, ground: string) => `linear-gradient(${layer} 0 0), ${ground}`;
 
-/* With the lights off the same picture is there, dark. BAPE's is dark either
-   way. */
-export function groundOf(id: string, lights: boolean): string | undefined {
+/* The same with the lights on or off: only the page round the cards goes dark.
+   BAPE's own picture is a dark one, and the gloves are on black. */
+export function groundOf(id: string): string | undefined {
   const ground = GROUNDS[id];
-  if (!ground || id === 'glove') return ground;
-  if ((id === 'popup' || id === 'water') && lights) return ground;
-  // One flat colour either way: the jelly bends what it reads there.
-  if (id === 'music' || id === 'photos') return lights ? ground : '#1c1c1d';
-  if (id === 'bape') return over('rgba(24, 22, 30, 0.5)', ground);
-  return over(lights ? VEIL : 'rgba(12, 12, 14, 0.7)', ground);
+  if (!ground?.startsWith('url(')) return ground;
+  return over(id === 'bape' ? 'rgba(24, 22, 30, 0.5)' : VEIL, ground);
 }
