@@ -1,0 +1,481 @@
+/* ── The desk (see Desk.tsx, LayoutToggle.tsx, Stage.tsx) ─────────────────
+   Colours come from .cs-page.playground. The desk itself is only the white
+   page: the cards' shadows are what lay them on it. */
+
+.desk-bar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 0 0 32px;
+}
+
+@media (min-width: 1100px) {
+  /* On the line of Back and the clock. */
+  .desk-bar {
+    margin-top: -48px;
+  }
+}
+
+.desk {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+  transition: height 0.6s var(--out);
+}
+
+.desk-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 12px;
+  /* A sheet of card: a hairline and the shadow right under it. */
+  box-shadow:
+    0 0 0 1px rgba(15, 13, 13, 0.045),
+    0 1px 2px rgba(15, 13, 13, 0.05),
+    0 10px 24px -16px rgba(31, 46, 64, 0.28);
+  transition: box-shadow 0.28s var(--out);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Tidied away, the cards lie flat. */
+.desk[data-mode='organized'] .desk-card {
+  box-shadow:
+    0 0 0 1px transparent,
+    0 1px 2px transparent,
+    0 10px 24px -16px transparent;
+}
+
+/* In the hand: the shadow falls further off, and softer. */
+.desk-card[data-held] {
+  box-shadow:
+    0 0 0 1px rgba(15, 13, 13, 0.04),
+    0 4px 8px -2px rgba(15, 13, 13, 0.05),
+    0 34px 54px -22px rgba(31, 46, 64, 0.34);
+}
+
+html[data-theme='dark'] .desk-card {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 12px 28px -14px rgba(0, 0, 0, 0.8);
+}
+
+.desk[data-loose] .desk-card,
+.desk[data-loose] .sq-tile__open {
+  cursor: grab;
+}
+
+.desk[data-loose] .desk-card[data-held],
+.desk[data-loose] .desk-card[data-held] .sq-tile__open {
+  cursor: grabbing;
+}
+
+/* ── the toggle ── */
+
+.lt {
+  position: relative;
+  display: flex;
+  height: 34px;
+  padding: 3px;
+  width: 210px;
+  border-radius: 10px;
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-shine);
+}
+
+.lt__on {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 28px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(15, 30, 60, 0.06),
+    0 2px 5px -2px rgba(31, 46, 64, 0.2);
+}
+
+html[data-theme='dark'] .lt__on {
+  background: rgba(150, 190, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.lt__square {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: var(--ink);
+}
+
+.lt__side {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  outline: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.lt__side:hover,
+.lt__side[aria-checked='true'] {
+  color: var(--ink);
+}
+
+.lt__side:focus-visible {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+/* The label makes room for the squares, and gives a little when pressed. */
+.lt__side > span {
+  transition: translate 0.4s var(--out), scale 0.2s var(--out);
+}
+
+.lt__side[aria-checked='true'] > span {
+  translate: 9.5px 0;
+}
+
+.lt__side:active > span {
+  scale: 0.96;
+}
+
+.desk-reset {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 117px);
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  opacity: 0;
+  outline: none;
+  cursor: pointer;
+  transition:
+    opacity 0.25s,
+    color 0.2s;
+}
+
+.desk-reset[data-shown] {
+  opacity: 1;
+}
+
+.desk-reset:hover {
+  color: var(--ink);
+}
+
+.desk-reset:focus-visible {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+/* ── the stage ── */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.stage:focus {
+  outline: none;
+}
+
+.stage[data-closing] {
+  pointer-events: none;
+}
+
+.stage__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 22, 0.42);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+html[data-theme='dark'] .stage__veil {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* The sheet stands a little inside the window, open at the foot. */
+.stage__sheet {
+  --edge: 32px;
+  position: absolute;
+  inset: var(--edge) var(--edge) 0;
+  overflow: hidden;
+  border-radius: 36px 36px 0 0;
+  background: #fff;
+}
+
+/* More of the sheet below the window, for when it is pulled about. */
+.stage__sheet::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 100px;
+  background: inherit;
+}
+
+html[data-theme='dark'] .stage__sheet {
+  background: #141414;
+}
+
+.stage__scroll {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 32px 0 128px;
+}
+
+/* One column for the piece and its words. On a low window it narrows, so the
+   piece's name is always in sight under it. */
+.stage__column {
+  --column: min(872px, 100% - 152px, (100vh - 350px) * 1.6);
+  --slide: 8 / 5;
+}
+
+.stage__handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 120px;
+  height: 32px;
+  margin: 0 0 0 -60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage__handle:active {
+  cursor: grabbing;
+}
+
+.stage__handle::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: rgba(128, 128, 130, 0.5);
+  transition:
+    background-color 0.2s,
+    scale 0.3s var(--out);
+}
+
+.stage__handle:hover::before {
+  background: rgba(110, 110, 112, 0.85);
+  scale: 1.15 1;
+}
+
+.stage__handle:focus-visible::before {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+/* ── the gallery at the top of it ── */
+
+.gallery {
+  position: relative;
+  width: var(--column);
+  margin: 0 auto;
+}
+
+.gallery__frame {
+  overflow: hidden;
+  border-radius: 32px;
+  /* Keeps the corners round in Safari while the slides move. */
+  isolation: isolate;
+}
+
+.gallery__track {
+  display: flex;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.stage__slide {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: var(--slide);
+  overflow: hidden;
+  background: var(--card);
+  container-type: size;
+}
+
+/* The arrows stand outside the frame, level with its middle. */
+.gallery__step {
+  position: absolute;
+  top: calc((100% - var(--bars)) / 2 - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(15, 13, 13, 0.06),
+    0 4px 14px rgba(15, 13, 13, 0.08);
+  color: #171717;
+  outline: none;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    scale 0.3s var(--out);
+}
+
+.gallery__step[data-side='left'] {
+  right: calc(100% + 16px);
+}
+
+.gallery__step[data-side='right'] {
+  left: calc(100% + 16px);
+}
+
+.gallery__step:hover {
+  box-shadow:
+    0 0 0 1px rgba(15, 13, 13, 0.08),
+    0 6px 20px rgba(15, 13, 13, 0.14);
+}
+
+.gallery__step:active {
+  scale: 0.94;
+}
+
+.gallery__step:focus-visible,
+.gallery__bar:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+html[data-theme='dark'] .gallery__step {
+  background: #262626;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: #f2f2f2;
+}
+
+/* One bar to a slide. Each is taller to the finger than to the eye. */
+.gallery {
+  --bars: 0px;
+}
+
+.gallery[data-many] {
+  --bars: 36px;
+}
+
+.gallery__bars {
+  display: flex;
+  height: var(--bars);
+  margin-left: -3px;
+}
+
+.gallery__bar {
+  position: relative;
+  width: 34px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.gallery__bar::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 3px;
+  left: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.14;
+  transition: opacity 0.25s;
+}
+
+.gallery__bar:hover::before {
+  opacity: 0.3;
+}
+
+.gallery__bar[aria-current]::before {
+  opacity: 0.56;
+}
+
+.gallery__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .stage__sheet {
+    --edge: 12px;
+    inset: var(--edge) 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .stage__scroll {
+    padding: 36px 0 96px;
+  }
+
+  .stage__column {
+    --column: calc(100% - 32px);
+    --slide: 358 / 470;
+  }
+
+  .stage__handle {
+    height: 36px;
+  }
+
+  .gallery__frame {
+    border-radius: 20px;
+  }
+
+  /* A finger swipes; the bars are there for the rest. */
+  .gallery__step {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk,
+  .desk-card,
+  .lt__side > span,
+  .gallery__step,
+  .gallery__bar::before {
+    transition: none;
+  }
+}
+

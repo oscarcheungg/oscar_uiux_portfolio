@@ -6,6 +6,7 @@
  * ground fades in under the cursor, and the top of the case study, where it is
  * simply the cover.
  */
+import { Glass } from './Glass';
 
 export interface ProjectCoverArt {
   /* Company or product — the caption's heading on a card. */
@@ -110,7 +111,7 @@ export function ProjectTags({ meta, className = '' }: { meta: string; className?
 const RIM = 10;
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
 
-function GlassScreen({
+export function GlassScreen({
   src,
   alt,
   frame,
@@ -149,6 +150,7 @@ function GlassScreen({
         loading="lazy"
         decoding="async"
       />
+      <Glass white frost={10} />
     </span>
   );
 }

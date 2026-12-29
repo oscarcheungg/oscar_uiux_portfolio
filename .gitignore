@@ -39,6 +39,13 @@ dist-ssr
 !public/wigoAssets/VidTwo.mp4
 !public/wigoAssets/VidThree.mp4
 !public/wigoAssets/VidFour.mp4
+!public/sidequests/brightwill.mp4
+!public/sidequests/tear.mp4
+!public/sidequests/popup.mp4
+!public/sidequests/water.mp4
+!public/sidequests/japan.mp4
+!public/sidequests/osaka.mp4
+!public/sidequests/taiwan.mp4
 assets/aboutAssets/runwithFriends.mp4
 
 # Claude local settings

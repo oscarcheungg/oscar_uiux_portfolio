@@ -549,6 +549,24 @@ html[data-theme='dark'] .site-top {
     var(--glass-shadow);
 }
 
+/* Where the glass is drawn rather than styled (see Glass.tsx), its layer is
+   always in place and fades in and out the same way, and the shadow under
+   it comes and goes with it. */
+.fold > .glass {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.fold:has(.fold__toggle:hover) > .glass,
+.fold[data-open='true'] > .glass {
+  opacity: 1;
+}
+
+.fold:has(.fold__toggle:hover),
+.fold[data-open='true'] {
+  --glass-drop: var(--glass-shadow);
+}
+
 .fold + .fold {
   margin-top: var(--space-row);
 }
@@ -718,10 +736,6 @@ a.index__row:focus-visible .index__meta {
   translate: 0 0;
 }
 
-.index__row--soon {
-  cursor: default;
-}
-
 
 
 /* Connect with me. */
@@ -767,6 +781,8 @@ a.index__row:focus-visible .index__meta {
     inset 0 0 0 1px var(--glass-edge),
     inset 0 1px 0 var(--glass-shine),
     var(--chip-shadow);
+  /* The shadow that stays when the glass is drawn (see Glass.tsx). */
+  --glass-drop: var(--chip-shadow);
   color: var(--ink);
   letter-spacing: -0.112px;
   white-space: nowrap;
@@ -791,6 +807,7 @@ a.index__row:focus-visible .index__meta {
 }
 
 .chip:focus-visible {
+  --glass-drop: 0 0 0 2px #0d99ff;
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
     0 0 0 2px #0d99ff;
@@ -1101,6 +1118,7 @@ a.index__row:focus-visible .index__meta {
     inset 0 0 0 1px var(--glass-edge),
     inset 0 1px 0 var(--glass-shine),
     var(--glass-shadow);
+  --glass-drop: var(--glass-shadow);
   font-size: 13px;
   line-height: 1.5;
   letter-spacing: -0.104px;

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { CaseStudyHeader, CaseStudySection, CaseStudyLayout } from '../components/CaseStudy';
 import {
@@ -16,6 +17,7 @@ import {
   ShowcaseStage,
 } from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
+import { Glass } from '../components/Glass';
 import './EightyFourFiftyOne.css';
 
 /* 84.51°: the approved story (see docs/case-studies/8451-rewrite.md), set
@@ -333,9 +335,29 @@ function SupportMark({ support }: { support: Support }) {
 /* The roles are spelled out because the table becomes a grid on phones,
    which would otherwise drop its semantics. */
 function Comparison() {
+  /* KAP's column is one sheet of glass behind the table (see Glass.tsx), as
+     wide as the column's heading and as tall as the table. Until it draws,
+     the cells carry the CSS glass themselves. */
+  const table = useRef<HTMLTableElement>(null);
+  const [column, setColumn] = useState<{ left: number; width: number } | null>(null);
+  useEffect(() => {
+    const el = table.current;
+    if (!el) return;
+    const measure = () => {
+      const head = el.querySelector<HTMLElement>('thead [data-kap]');
+      if (head) setColumn({ left: head.offsetLeft, width: head.offsetWidth });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
   return (
     <figure className="sc-figure">
-      <table className="kap-matrix" role="table" aria-label="AI features on four ad platforms">
+      <div className="kap-table">
+      {/* The table's own marks are not part of what the glass behind it bends. */}
+      <table ref={table} className="kap-matrix" role="table" aria-label="AI features on four ad platforms" data-glass-skip="">
         <thead role="rowgroup">
           <tr role="row">
             <th scope="col" role="columnheader">
@@ -363,6 +385,12 @@ function Comparison() {
           ))}
         </tbody>
       </table>
+      {column && (
+        <span className="kap-column" style={column} aria-hidden="true">
+          <Glass />
+        </span>
+      )}
+      </div>
       <figcaption className="sc-caption">
         KAP against three of the platforms I compared, on the AI features advertisers expect.
       </figcaption>
@@ -647,11 +675,17 @@ export function EightyFourFiftyOne() {
             The information architecture, with the parts that keep people in control in blue.
           </ShowcaseHeading>
           <div className="kap-tree">
-            <p className="sc-glass kap-tree__root">KAP insight automation</p>
+            <p className="sc-glass kap-tree__root">
+              KAP insight automation
+              <Glass />
+            </p>
             <ul className="kap-tree__branches">
               {STRUCTURE.map((group) => (
                 <li key={group.title}>
-                  <h4 className="sc-glass">{group.title}</h4>
+                  <h4 className="sc-glass">
+                    {group.title}
+                    <Glass />
+                  </h4>
                   <ul>
                     {group.items.map((item) => (
                       <li key={item.text} data-control={item.control || undefined}>

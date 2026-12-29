@@ -115,6 +115,8 @@
     inset 0 0 0 1px var(--glass-edge),
     inset 0 1px 0 var(--glass-shine),
     var(--glass-shadow);
+  /* The shadow that stays when the glass is drawn (see Glass.tsx). */
+  --glass-drop: var(--glass-shadow);
 }
 
 .sc-glass--white {

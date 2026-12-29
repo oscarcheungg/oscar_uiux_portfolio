@@ -1,0 +1,452 @@
+/* ── Playground (see Playground.tsx) ──────────────────────────────────────
+   What is on the cards, and on the stage when one is open. The desk they lie
+   on, the toggle and the stage itself are in src/playground/desk.css. The case study page's type and colours (.cs-page
+   in case-study.css), 14px throughout. The glass is the homepage's liquid
+   glass exactly (--glass in home.css); the one blue is its #0d99ff. */
+
+.cs-page.playground {
+  --glass: rgba(236, 244, 255, 0.46);
+  --glass-edge: rgba(15, 30, 60, 0.07);
+  --glass-shine: rgba(255, 255, 255, 0.95);
+  --glass-shadow: 0 10px 28px -14px rgba(31, 46, 64, 0.22);
+  --chip-shadow: 0 4px 10px -6px rgba(31, 46, 64, 0.2);
+  /* The glass where it sits on a photo: denser, so words stay readable. */
+  --glass-on: rgba(240, 246, 255, 0.78);
+  --ink-3: rgba(15, 13, 13, 0.4);
+  /* The one neutral grey every card is laid on. */
+  --card: #f3f3f3;
+  --blue: #0d99ff;
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+html[data-theme='dark'] .cs-page.playground {
+  --glass: rgba(150, 190, 255, 0.07);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-shine: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+  --chip-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.6);
+  --glass-on: rgba(28, 32, 40, 0.72);
+  --ink-3: rgba(242, 240, 239, 0.42);
+  --card: #1c1c1c;
+}
+
+/* The way back: above the grid on narrow windows, pinned to the top-left
+   page margin (where the case studies keep it) on wide ones. */
+.sq-back {
+  margin-bottom: 16px;
+}
+
+@media (min-width: 1100px) {
+  .sq-back {
+    position: absolute;
+    top: var(--space-page);
+    left: var(--space-page);
+    margin: 0;
+  }
+}
+
+/* Air above the first row. */
+.playground main {
+  padding-top: 24px;
+}
+
+@media (min-width: 1100px) {
+  .playground main {
+    padding-top: 88px;
+  }
+}
+
+/* ── a card's face ── */
+
+.sq-card,
+.sq-tile {
+  width: 100%;
+  height: 100%;
+}
+
+.sq-tile {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--card);
+  /* Screens size themselves from the card (cqw and cqh). */
+  container-type: size;
+}
+
+.sq-card {
+  border-radius: inherit;
+}
+
+/* The button that opens it, over the whole card. */
+.sq-tile__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Some pieces are worked on the card, so there the button lies under them. */
+.sq-tile:is([data-type='music'], [data-worked]) .sq-tile__open {
+  z-index: auto;
+}
+
+.sq-tile[data-worked] {
+  cursor: pointer;
+}
+
+.sq-tile:has(> .sq-tile__open:focus-visible) {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.sq-chip {
+  pointer-events: none;
+}
+
+/* An experiment's preview has the whole card. */
+.sq-live {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sq-tile[data-worked] .sq-live {
+  pointer-events: auto;
+}
+
+/* The piece sits in the middle of the card, well inside its edges. */
+.sq-frame {
+  --lift: 0 0 0 1px rgba(15, 13, 13, 0.06), 0 18px 36px -20px rgba(15, 13, 13, 0.28);
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+/* A video: one sixteen-by-nine window, with the covers of a collection
+   lying on top of each other inside it. */
+.sq-frame[data-type='video'] {
+  width: 84%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--lift);
+}
+
+.sq-frame[data-type='video'] > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture of a product, as tall as the card lets it be. */
+.sq-frame[data-type='shot'] {
+  height: min(86%, calc(88cqw / var(--r)));
+  aspect-ratio: var(--r);
+}
+
+.sq-frame[data-type='shot'] > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: var(--lift);
+}
+
+/* Photos: a row of panels that has the whole card (photo-panels.css). */
+.sq-frame[data-type='wall'] {
+  width: 100%;
+  height: 100%;
+}
+
+/* The covers of a set of videos: the next fades in under its video. */
+.sq-frame[data-type='video'] > img {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.sq-frame[data-type='video'] > img[data-on] {
+  opacity: 1;
+}
+
+/* A video arrives over its cover. */
+.sq-frame > video {
+  animation: sq-arrive 0.3s ease;
+}
+
+/* App screens stand side by side at one height: as tall as the card
+   allows, or as tall as lets the row fit its width (--sum is the screens'
+   widths over their heights, added up). Their glass edge is the case study
+   covers' (GlassScreen in ProjectCover.tsx). */
+.sq-frame[data-type='screen'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: min(80%, calc((86cqw - 20px) / var(--sum)));
+}
+
+.sq-screen {
+  height: 100%;
+}
+
+/* The music widgets have the whole card to fall about in. */
+.sq-frame[data-type='music'] {
+  position: absolute;
+  inset: 0;
+}
+
+/* The orb has the whole card to itself. */
+.sq-frame[data-type='orb'] {
+  position: absolute;
+  inset: 0;
+}
+
+/* Name and kind, on two chips of glass, when the tile is pointed at. */
+.sq-chip {
+  position: absolute;
+  bottom: 10px;
+  z-index: 1;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--glass-on);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-shine);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.2s,
+    translate 0.35s var(--out);
+}
+
+.sq-chip--name {
+  left: 10px;
+}
+
+.sq-chip--kind {
+  right: 10px;
+  color: var(--muted);
+}
+
+/* The widgets lie at the foot of their card, so its chips are at the top. */
+.sq-tile[data-type='music'] .sq-chip {
+  top: 10px;
+  bottom: auto;
+}
+
+/* Grey words are lost on a coloured ground. */
+.sq-tile[data-type='screen'] .sq-chip--kind {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .sq-tile:hover .sq-chip {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .sq-tile:hover .sq-chip--kind {
+    transition-delay: 0.04s;
+  }
+}
+
+.sq-tile:has(> .sq-tile__open:focus-visible) .sq-chip {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ── on the stage ── */
+
+@keyframes sq-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The piece large, in the middle of its slide, whole. The slide is a
+   container (.stage__slide), so pieces size themselves from it. */
+.sq-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: sq-arrive 0.4s ease;
+}
+
+.sq-arrive {
+  position: absolute;
+  inset: 0;
+  animation: sq-arrive 0.4s ease;
+}
+
+.sq-media > img,
+.sq-media > .sq-video {
+  --lift: 0 0 0 1px rgba(15, 13, 13, 0.06), 0 28px 56px -28px rgba(15, 13, 13, 0.4);
+  display: block;
+  width: min(86cqw, calc(86cqh * var(--r)));
+  height: auto;
+  aspect-ratio: var(--r);
+  border-radius: 12px;
+  box-shadow: var(--lift);
+}
+
+/* A product's page can be nearer the edges than a photo. */
+.sq-media[data-type='shot'] > img {
+  width: min(92cqw, calc(90cqh * var(--r)));
+}
+
+.sq-video {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+/* The panels are a long, low row, so their slide is lower than the others. */
+.stage__slide:has(.pp) {
+  aspect-ratio: 2.15;
+}
+
+/* A film brings its own ground, so it has the whole slide. */
+.sq-video[data-bare] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme='dark'] .sq-video[data-bare] > video {
+  filter: brightness(0.66);
+}
+
+.sq-video > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sq-video:focus-visible {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.sq-video__sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  color: #171717;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.sq-video__sign[data-shown] {
+  opacity: 1;
+}
+
+/* App screens, side by side again: as tall as the slide allows, or as
+   lets the pair fit its width. */
+.sq-media[data-type='screen'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.sq-media[data-type='screen'] > .sq-screen {
+  height: min(88cqh, calc((88cqw - 24px) / var(--sum)));
+}
+
+/* Below it, in the same column. */
+.sq-words {
+  width: var(--column);
+  margin: 0 auto;
+  padding-top: 40px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.sq-words h2 {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.sq-words p + p {
+  margin-top: 16px;
+}
+
+.sq-words a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+
+.sq-words a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ── narrower windows ── */
+
+@media (max-width: 640px) {
+  .stage__slide:has([data-broad]) {
+    aspect-ratio: 8 / 7;
+  }
+
+  .stage__slide:has(.pp) {
+    aspect-ratio: 4 / 5;
+  }
+
+  .sq-words {
+    padding-top: 28px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-media,
+  .sq-arrive,
+  .sq-frame > video {
+    animation: none;
+  }
+
+  .sq-chip,
+  .sq-frame > img,
+  .sq-video__sign {
+    transition: none;
+  }
+}

@@ -1,0 +1,112 @@
+.sf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* As large as fits, by width or by height, whichever runs out first. */
+.sf__print {
+  --round: clamp(10px, 2cqmin, 16px);
+  position: relative;
+  width: min(var(--room, 86cqw), 90cqh * var(--aspect));
+}
+
+/* A phone's stage is tall and narrow: the print takes more of it. */
+@container (max-aspect-ratio: 7 / 10) {
+  .sf__print {
+    --room: 92cqw;
+  }
+}
+
+.sf__photo {
+  position: relative;
+  aspect-ratio: var(--aspect);
+  overflow: hidden;
+  border-radius: var(--round);
+  outline: none;
+}
+
+.sf__photo img,
+.sf__photo canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.sf__photo canvas {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.sf__photo canvas[data-on] {
+  opacity: 1;
+}
+
+.sf__photo[role='group'] {
+  overflow: visible;
+  touch-action: none;
+}
+
+/* Clear of the card's own two chips. */
+.sf--card .sf {
+  padding-bottom: 16px;
+}
+
+/* On the card a finger can still scroll the page. */
+.sf--card .sf__photo {
+  touch-action: pan-y;
+}
+
+.sf__photo[data-over] {
+  cursor: grab;
+}
+
+.sf__photo[data-held] {
+  cursor: grabbing;
+}
+
+.sf__photo:not([data-quiet]):has(:focus-visible) {
+  outline: 2px solid #0d99ff;
+  outline-offset: 4px;
+}
+
+/* In the menu's own ink, as if it were printed there. */
+.sf__time {
+  position: absolute;
+  right: clamp(12px, 3.4cqmin, 20px);
+  bottom: clamp(10px, 3cqmin, 18px);
+  color: rgba(38, 49, 43, 0.62);
+  mix-blend-mode: multiply;
+  font-size: clamp(11px, 2.3cqmin, 14px);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* The keyboard's two handles lie over the whole photograph, unseen. */
+.sf__dial {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  pointer-events: none;
+}
+
+/* A picture in a dim room. */
+html[data-theme='dark'] .sf__print {
+  filter: brightness(0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf__photo canvas {
+    transition: none;
+  }
+}

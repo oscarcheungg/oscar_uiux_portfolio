@@ -34,14 +34,18 @@ export function useNearView<T extends Element>(ref: RefObject<T>, playAt = 0) {
       return;
     }
     // Two observers: one generous (start loading), one exact (play/pause).
-    const nearIO = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
+    const nearIO = new IntersectionObserver((seen) => {
+      if (seen.some((e) => e.isIntersecting)) {
         setNear(true);
         nearIO.disconnect();
       }
     }, { rootMargin: MARGIN });
     const viewIO = new IntersectionObserver(
-      ([e]) => setVisible(e.isIntersecting && e.intersectionRatio >= playAt),
+      // On a busy page several changes come at once; the last is how it is now.
+      (seen) => {
+        const e = seen[seen.length - 1];
+        setVisible(e.isIntersecting && e.intersectionRatio >= playAt);
+      },
       { threshold: playAt > 0 ? [0, playAt] : 0 },
     );
     nearIO.observe(el);

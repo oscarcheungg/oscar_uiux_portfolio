@@ -3,7 +3,7 @@ import './bottom-nav.css';
 
 type Section = 'work' | 'play' | 'about';
 
-/* The glass pill floating at the bottom of the window: Work, Sidequests, About.
+/* The glass pill floating at the bottom of the window: Work, Playground, About.
    The current section sits on a white highlight — Work on the homepage and
    the case studies, About on /about. Work's selected state is the exact Figma
    export; About's draws the same highlight in CSS. */
@@ -17,7 +17,7 @@ export function BottomNav({ current }: { current: Section }) {
   );
 
   return (
-    <nav className="bottom-nav" aria-label="Primary">
+    <nav className="bottom-nav" aria-label="Primary" data-glass-skip="">
       <div className="bottom-nav__items">
         {/* On the homepage Work scrolls back to the top; from a case study it
             returns to the homepage. */}
@@ -31,9 +31,14 @@ export function BottomNav({ current }: { current: Section }) {
           </Link>
         )}
 
-        <button type="button" className="bottom-nav__item" aria-label="Sidequests (coming soon)" aria-disabled="true">
+        <Link
+          to="/playground"
+          className={`bottom-nav__item${current === 'play' ? ' bottom-nav__item--on' : ''}`}
+          aria-label="Playground"
+          aria-current={current === 'play' ? 'page' : undefined}
+        >
           <img src="/nav/dice.svg" alt="" width={22} height={22} />
-        </button>
+        </Link>
 
         <Link
           to="/about"

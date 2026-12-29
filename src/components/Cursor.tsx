@@ -62,7 +62,9 @@ export function Cursor() {
       );
     };
     const down = () => setState((s) => ({ ...s, down: true }));
-    const up = () => setState((s) => ({ ...s, down: false }));
+    // A press may have changed what's under the pointer, so its label goes;
+    // the next move brings back whichever is right.
+    const up = () => setState((s) => ({ ...s, down: false, label: '' }));
     const leave = () => setState((s) => ({ ...s, shown: false }));
 
     window.addEventListener('pointermove', move, { passive: true });
@@ -90,6 +92,8 @@ export function Cursor() {
       <div
         ref={dot}
         className="cursor"
+        // Left out of what the page's glass pictures (see Glass.tsx).
+        data-glass-skip=""
         aria-hidden="true"
         data-shown={state.shown}
         data-hover={state.hover}
@@ -97,7 +101,7 @@ export function Cursor() {
       >
         <span className="cursor__dot" />
       </div>
-      <div ref={tag} className="cursor cursor--tag" aria-hidden="true" data-shown={state.shown} data-hover={state.hover}>
+      <div ref={tag} className="cursor cursor--tag" data-glass-skip="" aria-hidden="true" data-shown={state.shown} data-hover={state.hover}>
         <span className="cursor__label" data-on={!!state.label}>
           {state.label}
         </span>

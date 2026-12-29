@@ -13,6 +13,7 @@ import {
   ShowcaseFlow,
 } from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
+import { Glass } from '../components/Glass';
 import './Spotify.css';
 
 /* Spotify, Playlist Mode. A personal concept, so the page says so up front
@@ -309,12 +310,14 @@ export function Spotify() {
               <figcaption>
                 <span>For listeners</span>The same steps again for every song.
               </figcaption>
+              <Glass />
             </figure>
             <figure className="sc-glass sp-why__tile">
               <LikesPile />
               <figcaption>
                 <span>For Spotify</span>Likes pile up, and playlists stay unfinished.
               </figcaption>
+              <Glass />
             </figure>
           </div>
         </CaseStudySection>
@@ -339,6 +342,7 @@ export function Spotify() {
                 <dd>
                   {app.taps} <span>taps</span>
                 </dd>
+                {i === 0 && <Glass />}
               </div>
             ))}
           </dl>

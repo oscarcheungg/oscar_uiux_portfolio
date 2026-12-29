@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SplashKoi } from '../vendor/ascii-sharks';
+import { Glass } from './Glass';
 import './koi-line.css';
 
 /* Click a koi and it says something: a small glass bubble that rides along
@@ -95,6 +96,8 @@ export function useKoiLine() {
       {said && (
         <span key={said.n} ref={bubble} className="koi-line">
           <span className="koi-line__bubble">
+            {/* Live: the bubble rides over the koi it speaks for. */}
+            <Glass live />
             {stack(said.text).map((row) => (
               <span key={row}>{row}</span>
             ))}

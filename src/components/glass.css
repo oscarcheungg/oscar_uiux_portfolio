@@ -1,0 +1,27 @@
+/* ── Drawn glass (see Glass.tsx) ──────────────────────────────────────── */
+
+/* The layer the glass is drawn on: the size of the element it belongs to,
+   behind that element's content, with its corners. */
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* No specificity, so an element that is already placed keeps its place. */
+:where(:has(> .glass)) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Once the glass draws, the element's CSS glass steps aside: no fill, no
+   blur, and of its shadows only the one it names in --glass-drop (the edge
+   and shine lines are the drawn glass's own rim now). */
+:has(> .glass[data-glass-ready]) {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--glass-drop, none) !important;
+}

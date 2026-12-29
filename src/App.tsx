@@ -8,6 +8,7 @@ import { installVideoCleanup } from './lib/media';
 import './theme-dark.css';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
+import { Playground } from './pages/Playground';
 import { Centible } from './pages/Centible';
 import { Spotify } from './pages/Spotify';
 import { Bite } from './pages/Bite';
@@ -60,6 +61,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/playground" element={<Playground />} />
           <Route path="/centible" element={<Centible />} />
           <Route path="/spotify" element={<Spotify />} />
           <Route path="/bite" element={<Bite />} />

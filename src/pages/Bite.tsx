@@ -12,6 +12,7 @@ import {
   ShowcaseFlow,
 } from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
+import { Glass } from '../components/Glass';
 import './Bite.css';
 
 /* Bite: a concept that changed direction in research. I went in thinking the
@@ -158,6 +159,7 @@ function Platforms() {
           ))}
         </tbody>
       </table>
+      <Glass white />
       </div>
       <figcaption className="sc-caption">
         All four are built around the restaurant’s menu, POS and ordering. Social features were

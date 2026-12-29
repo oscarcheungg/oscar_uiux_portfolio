@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { Glass } from '../components/Glass';
 import { useWeather } from './weather';
 
 /* One digit on an odometer strip: changing it rolls the strip to the new
@@ -118,6 +119,7 @@ export function LocalTime({
       </button>
 
       <span className="local-time__card" id="local-time-card" role="tooltip">
+        <Glass />
         {weather && (
           <span className="local-time__line">
             <span className="local-time__strong">{weather.label}</span> · {weather.temp}°F in {city}

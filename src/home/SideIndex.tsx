@@ -128,7 +128,7 @@ export function SideIndex({ workOpen, onWorkOpenChange }: { workOpen: boolean; o
         </Group>
 
         <Group title="More" open={!!open.more} onToggle={() => toggle('more')}>
-          <Row id="about" label="About me" meta="Page" to="/about" hovered={hovered} setHovered={setHovered} />
+          <Row id="about" label="About" meta="Page" to="/about" hovered={hovered} setHovered={setHovered} />
           <Row id="resume" label="Résumé" meta="PDF" href={PROFILE.resume} hovered={hovered} setHovered={setHovered} />
         </Group>
 

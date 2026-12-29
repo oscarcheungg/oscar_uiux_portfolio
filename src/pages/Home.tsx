@@ -8,6 +8,7 @@ import { PROFILE, WORK } from '../home/config';
 import { RoleLine } from '../home/RoleLine';
 import { WorkPeek, useWorkPeek } from '../home/WorkPeek';
 import { Ocean } from '../home/Ocean';
+import { Glass } from '../components/Glass';
 import '../home/home.css';
 
 /* The landing page never scrolls: while it's open the document is pinned.
@@ -44,6 +45,18 @@ function Fold({
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
+  /* The glass shows while the label is hovered or the section is open (see
+     .fold in home.css). Only then does it picture the pond on every frame,
+     so the koi pass behind it; it goes on a moment longer, until it has
+     faded out. */
+  const [hovered, setHovered] = useState(false);
+  const shown = open || hovered;
+  const [live, setLive] = useState(shown);
+  useEffect(() => {
+    if (shown) return setLive(true);
+    const t = window.setTimeout(() => setLive(false), 300);
+    return () => window.clearTimeout(t);
+  }, [shown]);
 
   // React 18 doesn't know the inert attribute, so it's set directly.
   useEffect(() => {
@@ -52,6 +65,8 @@ function Fold({
 
   return (
     <div className="fold" data-open={open} data-fold={id}>
+      {/* Always in place, so it can fade both ways. */}
+      <Glass live={live} />
       <h2>
         <button
           type="button"
@@ -61,6 +76,8 @@ function Fold({
           // The sound for what this press is about to do.
           data-sound={open ? 'close' : 'open'}
           onClick={onToggle}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
         >
           <span>{label}</span>
           <span className="fold__end">
@@ -192,7 +209,7 @@ export function Home() {
       <aside className="home__side" ref={side}>
         <Portrait />
 
-        <section className="intro" aria-label="About me">
+        <section className="intro" aria-label="About">
           <div className="intro__identity">
             <h1 className="intro__name">{PROFILE.name}</h1>
             <RoleLine />
@@ -270,14 +287,21 @@ export function Home() {
                   navigateWithTransition(() => navigate('/about'));
                 }}
               >
-                <span className="index__name">About me</span>
+                <span className="index__name">About</span>
               </Link>
             </li>
             <li style={{ '--i': 1 } as CSSProperties}>
-              <span className="index__row index__row--soon" aria-disabled="true">
-                <span className="index__name">Sidequests</span>
-                <span className="index__year">coming soon</span>
-              </span>
+              <Link
+                to="/playground"
+                className="index__row"
+                onClick={(e) => {
+                  if (!isPlainClick(e)) return;
+                  e.preventDefault();
+                  navigateWithTransition(() => navigate('/playground'));
+                }}
+              >
+                <span className="index__name">Playground</span>
+              </Link>
             </li>
           </Fold>
         </nav>
@@ -286,22 +310,27 @@ export function Home() {
           <h2 className="contact__label">Connect with me</h2>
           <div className="contact__links">
             <a className="chip" href={`mailto:${PROFILE.email}`}>
+              <Glass press=".chip" />
               <img src="/home/icons/mail.svg" alt="" width={24} height={24} />
               {PROFILE.email}
             </a>
           </div>
           <div className="contact__links">
             <a className="chip chip--icon" href={PROFILE.resume} target="_blank" rel="noreferrer" aria-label="Résumé (PDF)">
+              <Glass press=".chip" />
               <img src="/home/icons/file.svg" alt="" width={24} height={24} />
             </a>
             <a className="chip chip--icon" href={PROFILE.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <Glass press=".chip" />
               <img src="/home/icons/brand-instagram.svg" alt="" width={24} height={24} />
             </a>
             <a className="chip chip--icon" href={PROFILE.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <Glass press=".chip" />
               <img src="/home/icons/brand-linkedin.svg" alt="" width={24} height={24} />
             </a>
             {PROFILE.x && (
               <a className="chip chip--icon" href={PROFILE.x} target="_blank" rel="noreferrer" aria-label="X">
+                <Glass press=".chip" />
                 <img src="/home/icons/brand-x.svg" alt="" width={24} height={24} />
               </a>
             )}

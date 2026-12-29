@@ -62,6 +62,36 @@
     inset 0 -1px 0 var(--glass-edge);
 }
 
+/* Drawn glass (see Glass.tsx): one sheet behind the whole column, placed by
+   Comparison in EightyFourFiftyOne.tsx. Once it draws, the cells give up
+   their own fill and edges. Not in the narrow layout below, where the column
+   is no longer one shape. */
+.kap-table {
+  position: relative;
+  isolation: isolate;
+}
+
+.kap-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  border-radius: 12px;
+}
+
+@container showcase (max-width: 519px) {
+  .kap-column {
+    display: none;
+  }
+}
+
+@container showcase (min-width: 520px) {
+  .kap-table:has(.glass[data-glass-ready]) .kap-matrix [data-kap] {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
 .kap-mark {
   display: inline-grid;
   place-items: center;

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Quote } from 'lucide-react';
 import { LazyVideo } from '../lib/media';
+import { Glass } from './Glass';
 import './case-study-showcase.css';
 
 /* ── Showcase blocks for visual-first case studies ─────────────────────────
@@ -31,6 +32,7 @@ export function ShowcaseGlass({ children, note }: { children: ReactNode; note?: 
     <div className="sc-glass sc-statement">
       <p className="sc-statement__text">{children}</p>
       {note && <p className="sc-statement__note">{note}</p>}
+      <Glass />
     </div>
   );
 }
@@ -137,6 +139,7 @@ export function ShowcaseStage({
         <div className="sc-figure__media--cutout sc-stage__ui" style={maxWidth ? { maxWidth } : undefined}>
           <img src={src} alt={alt} width={size[0]} height={size[1]} loading="lazy" decoding="async" />
         </div>
+        <Glass />
       </div>
       {(label || caption) && (
         <figcaption className="sc-caption">
@@ -155,6 +158,7 @@ export function ShowcaseVideo({ src, label, caption }: { src: string; label: str
     <figure className="sc-figure sc-figure--wide">
       <div className="sc-glass sc-glass--white sc-bezel">
         <LazyVideo src={src} aria-label={label} autoPlay loop muted playsInline />
+        <Glass white />
       </div>
       <figcaption className="sc-caption">{caption}</figcaption>
     </figure>
@@ -206,6 +210,7 @@ export function ShowcaseRows({
           </dd>
         </div>
       ))}
+      {glass && <Glass />}
     </dl>
   );
 }
@@ -233,6 +238,7 @@ export function ShowcaseNotes({
           <p>{item.body}</p>
         </div>
       ))}
+      {glass && <Glass />}
     </div>
   );
 }
@@ -260,6 +266,7 @@ export function ShowcaseWhy({ learned, did }: { learned: ReactNode; did: ReactNo
         <dt>What I did</dt>
         <dd>{did}</dd>
       </div>
+      <Glass />
     </dl>
   );
 }
@@ -420,6 +427,7 @@ export function ShowcaseStats({
             <span className="sc-stats__label">{item.label}</span>
           </dt>
           {item.body && <dd>{item.body}</dd>}
+          {i === highlight && <Glass />}
         </div>
       ))}
     </dl>

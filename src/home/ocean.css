@@ -8,16 +8,12 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* Faint behind the left column, and behind the controls and clock in the
-     top-right corner. */
-  -webkit-mask-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 380px, #000 540px),
-    radial-gradient(520px 150px at 100% 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 380px, #000 540px),
-    radial-gradient(520px 150px at 100% 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
-  mask-composite: intersect;
+  /* Faint behind the left column. (The second fade, behind the controls and
+     clock in the top-right corner, is on the canvas below: one gradient to
+     a mask, so the page's glass can picture the pond as faint as it is.
+     See Glass.tsx.) */
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 380px, #000 540px);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 380px, #000 540px);
 }
 
 /* The engine reads its glyph face from the canvas's font-family. */
@@ -26,6 +22,8 @@
   width: 100%;
   height: 100%;
   font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+  -webkit-mask-image: radial-gradient(520px 150px at 100% 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
+  mask-image: radial-gradient(520px 150px at 100% 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
 }
 
 /* Narrow windows: the column spans the page, so keep the water faint
@@ -35,6 +33,11 @@
     -webkit-mask-image: none;
     mask-image: none;
     opacity: 0.3;
+  }
+
+  .ocean__canvas {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

@@ -1,0 +1,225 @@
+/* The phone stands in whatever picture is behind it; only the app is opaque. */
+.tear {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tear__phone {
+  position: relative;
+  display: block;
+  height: 92%;
+}
+
+.tear__drop,
+.tear__body {
+  position: absolute;
+  pointer-events: none;
+}
+
+.tear__drop {
+  background: #000;
+  box-shadow:
+    0 2px 5px rgba(12, 18, 34, 0.2),
+    0 12px 22px -6px rgba(12, 18, 34, 0.26),
+    0 40px 60px -18px rgba(12, 18, 34, 0.42);
+}
+
+.tear__body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The app, and what is written in it. */
+.tear__screen {
+  position: absolute;
+  --field: #101012;
+  --ink: #f7f7f8;
+  --soft: #98989f;
+  overflow: hidden;
+  background: var(--field);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  text-align: left;
+  letter-spacing: -0.006em;
+}
+
+/* Laid out in the points of a 393-wide phone, then brought to size. */
+.tear__app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 393px;
+  height: var(--h, 852px);
+  transform: scale(var(--k, 1));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.tear__sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tear__status span {
+  position: absolute;
+  top: 22px;
+  left: 20px;
+  width: 104px;
+  font-size: 16.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tear__status i {
+  position: absolute;
+  top: 11px;
+  left: 134px;
+  width: 125px;
+  height: 37px;
+  border-radius: 19px;
+  background: #000;
+}
+
+.tear__status svg {
+  position: absolute;
+  top: 23px;
+  right: 26px;
+}
+
+.tear__title {
+  position: absolute;
+  top: 70px;
+  left: 20px;
+  right: 19px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+}
+
+.tear__title b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tear__title b small,
+.tear__people small {
+  color: var(--soft);
+  font-size: 1em;
+}
+
+.tear__title span small {
+  display: block;
+  margin-top: 7px;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+}
+
+.tear__people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Over the paper, with a little of the ground behind it wherever paper has
+   been moved in underneath. */
+.tear__people li {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.tear__people li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: var(--field);
+  opacity: var(--over, 0);
+}
+
+.tear__people i {
+  position: relative;
+  flex: none;
+  width: calc(var(--name) * 2.25);
+  height: calc(var(--name) * 2.25);
+  border-radius: 50%;
+}
+
+.tear__face {
+  box-sizing: border-box;
+  padding: 5% 5% 0;
+  object-fit: contain;
+  object-position: bottom;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* Whose pile a strip would join if it were let go. */
+.tear__people i::after {
+  content: '';
+  position: absolute;
+  inset: -3.5px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.tear__people li[data-aim] i::after {
+  opacity: 1;
+}
+
+.tear__people span {
+  position: relative;
+  display: grid;
+  gap: calc(var(--name) * 0.16);
+  color: var(--soft);
+  font-size: calc(var(--name) * 0.8);
+  font-weight: 500;
+}
+
+.tear__people b {
+  display: grid;
+  color: var(--ink);
+  font-size: calc(var(--name) * 1.03);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tear__people em {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+
+.tear__home {
+  position: absolute;
+  bottom: 8px;
+  left: 127px;
+  width: 139px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ink);
+}

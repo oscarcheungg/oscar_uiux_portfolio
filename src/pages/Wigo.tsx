@@ -11,6 +11,7 @@ import {
   ShowcaseFlow,
 } from '../components/CaseStudyShowcase';
 import { COVERS } from '../components/ProjectCover';
+import { Glass } from '../components/Glass';
 import './Wigo.css';
 
 /* Wigo: a course project where the research changed the brief. I expected
@@ -115,6 +116,7 @@ function Coverage() {
             style={{ gridColumn: `${item.from} / ${item.to + 1}`, gridRow: row + 2 }}
           >
             {item.name}
+            {item.wigo && <Glass />}
           </p>
         ))}
       </div>

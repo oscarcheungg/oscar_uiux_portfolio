@@ -155,7 +155,7 @@ export function ImageLightbox({ root }: { root: RefObject<HTMLElement> }) {
   const fade = { duration: reduce ? 0 : 0.22 };
 
   return createPortal(
-    <div className="lightbox" data-phase={viewing.phase} role="dialog" aria-modal="true" aria-label={viewing.alt || 'Image'}>
+    <div className="lightbox" data-glass-skip="" data-phase={viewing.phase} role="dialog" aria-modal="true" aria-label={viewing.alt || 'Image'}>
       <motion.div
         className="lightbox__backdrop"
         initial={{ opacity: 0 }}
