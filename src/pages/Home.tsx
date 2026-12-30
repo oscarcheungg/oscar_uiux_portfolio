@@ -6,10 +6,14 @@ import { CAN_HOVER, HANDHELD, PHONE, useMediaQuery } from '../lib/useMediaQuery'
 import { TopBar } from '../components/TopBar';
 import { PROFILE, WORK } from '../home/config';
 import { RoleLine } from '../home/RoleLine';
+import { WorkCovers } from '../home/WorkCovers';
 import { WorkPeek, useWorkPeek } from '../home/WorkPeek';
 import { Ocean } from '../home/Ocean';
 import { Glass } from '../components/Glass';
 import '../home/home.css';
+
+/* How far down the page it was when something on it was last pressed. */
+let leftAt = 0;
 
 /* The landing page never scrolls: while it's open the document is pinned.
    Nothing on it is ever scaled down to fit — the spacing tightens on
@@ -19,7 +23,10 @@ function useLockedPage() {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add('home-locked');
-    window.scrollTo(0, 0);
+    // A phone does scroll, past the covers: back from another page, it is
+    // where it was left. Anywhere else, or on a first visit, it is the top.
+    const phone = window.matchMedia(PHONE).matches;
+    window.scrollTo({ top: phone ? leftAt : 0, behavior: 'instant' });
     return () => root.classList.remove('home-locked');
   }, []);
 }
@@ -168,11 +175,14 @@ export function Home() {
   /* Which index sections are open. Both can be, when the window is tall
      enough to show everything at its real size; when it isn't, opening one
      closes the other rather than shrinking text or letting the page scroll. */
-  /* A phone can't hover, so there is no preview card to tease the work: the
-     list starts open there, one tap closer to a case study. */
-  const [openFolds, setOpenFolds] = useState<Record<string, boolean>>(() => ({
-    'selected-work': window.matchMedia(HANDHELD).matches,
-  }));
+  /* A phone can't hover, so there is no preview card to tease the work, and
+     the page scrolls: the lists start open there, one tap closer to a case
+     study, About and the Playground. (A phone has the covers themselves in
+     place of the first list, below Elsewhere; see WorkCovers.) */
+  const [openFolds, setOpenFolds] = useState<Record<string, boolean>>(() => {
+    const handheld = window.matchMedia(HANDHELD).matches;
+    return { 'selected-work': handheld, 'beyond-work': handheld };
+  });
   const lastOpened = useRef<string | null>(null);
   const toggleFold = (id: string) => {
     const opening = !openFolds[id];
@@ -202,7 +212,7 @@ export function Home() {
   }, []);
 
   return (
-    <div className="home" id="top" data-theme={lights ? 'light' : 'dark'}>
+    <div className="home" id="top" data-theme={lights ? 'light' : 'dark'} onClickCapture={() => (leftAt = window.scrollY)}>
       {!phone && <Ocean night={!lights} sound={sound} />}
       <TopBar />
 
@@ -240,35 +250,37 @@ export function Home() {
         </section>
 
         <nav className="index" aria-label="Site">
-          <Fold
-            id="selected-work"
-            label="Selected works"
-            count={WORK.length}
-            open={!!openFolds['selected-work']}
-            onToggle={() => toggleFold('selected-work')}
-          >
-            {WORK.map((item, i) => (
-              <li key={item.slug} style={{ '--i': i } as CSSProperties}>
-                <Link
-                  to={item.link}
-                  className="index__row"
-                  onMouseEnter={(e) => showPeek(item, e.currentTarget)}
-                  onMouseLeave={hidePeek}
-                  onClick={(e) => {
-                    if (!isPlainClick(e)) return;
-                    e.preventDefault();
-                    // The preview card, if it's showing, grows into the cover.
-                    const card = document.querySelector<HTMLElement>('.work-peek[data-on="true"]');
-                    navigateWithTransition(() => navigate(item.link), { shared: card });
-                  }}
-                >
-                  <span className="index__name">{item.cover.client}</span>
-                  <span className="index__meta">{item.blurb}</span>
-                  <span className="index__year">{item.year}</span>
-                </Link>
-              </li>
-            ))}
-          </Fold>
+          {!phone && (
+            <Fold
+              id="selected-work"
+              label="Selected works"
+              count={WORK.length}
+              open={!!openFolds['selected-work']}
+              onToggle={() => toggleFold('selected-work')}
+            >
+              {WORK.map((item, i) => (
+                <li key={item.slug} style={{ '--i': i } as CSSProperties}>
+                  <Link
+                    to={item.link}
+                    className="index__row"
+                    onMouseEnter={(e) => showPeek(item, e.currentTarget)}
+                    onMouseLeave={hidePeek}
+                    onClick={(e) => {
+                      if (!isPlainClick(e)) return;
+                      e.preventDefault();
+                      // The preview card, if it's showing, grows into the cover.
+                      const card = document.querySelector<HTMLElement>('.work-peek[data-on="true"]');
+                      navigateWithTransition(() => navigate(item.link), { shared: card });
+                    }}
+                  >
+                    <span className="index__name">{item.cover.client}</span>
+                    <span className="index__meta">{item.blurb}</span>
+                    <span className="index__year">{item.year}</span>
+                  </Link>
+                </li>
+              ))}
+            </Fold>
+          )}
 
           <Fold
             id="beyond-work"
@@ -304,6 +316,12 @@ export function Home() {
               </Link>
             </li>
           </Fold>
+
+          {phone && (
+            <WorkCovers
+              onOpen={(item, cover) => navigateWithTransition(() => navigate(item.link), { shared: cover })}
+            />
+          )}
         </nav>
 
         <section className="contact" aria-label="Contact">

@@ -303,6 +303,7 @@ export function Bite() {
                 size={[1211, 1112]}
                 label="Sketches"
                 zoomable
+                pan={640}
               />
             }
           />
@@ -311,6 +312,7 @@ export function Bite() {
             alt="Wireframes of onboarding, the feed, rewards, friends, a restaurant menu, the cart and the profile"
             size={[2140, 1332]}
             label="Wireframes"
+            pan={820}
           />
         </CaseStudySection>
 

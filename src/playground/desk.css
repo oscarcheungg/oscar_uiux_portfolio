@@ -248,9 +248,10 @@ html[data-theme='dark'] .stage__sheet {
 }
 
 /* One column for the piece and its words. On a low window it narrows, so the
-   piece's name is always in sight under it. */
+   piece's name is always in sight under it, but never to less than a phone
+   held sideways has room for. */
 .stage__column {
-  --column: min(872px, 100% - 152px, (100vh - 350px) * 1.6);
+  --column: min(872px, 100% - 152px, max(440px, (100vh - 350px) * 1.6));
   --slide: 8 / 5;
 }
 
@@ -437,6 +438,18 @@ html[data-theme='dark'] .gallery__step {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* A phone held sideways has no height to spare round the sheet. */
+@media (max-height: 500px) {
+  .stage__sheet {
+    --edge: 12px;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .gallery__frame {
+    border-radius: 20px;
+  }
 }
 
 @media (max-width: 640px) {

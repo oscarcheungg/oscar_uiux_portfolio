@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { CAN_HOVER, PHONE, useMediaQuery } from '../lib/useMediaQuery';
 import { Glass } from '../components/Glass';
 import { useWeather } from './weather';
 
@@ -48,7 +49,8 @@ function compare(mine: string, theirs: string, at: Date) {
 /* Where I am, what the sky is doing there, and the time, as a small readout.
    The readout always shows my time. Hovering (or focusing) it opens a card
    underneath with my conditions and temperature, the visitor's own time,
-   and how far their clock is from mine. */
+   and how far their clock is from mine. Phones and tablets get the readout
+   alone. */
 export function LocalTime({
   place,
   timeZone,
@@ -59,6 +61,8 @@ export function LocalTime({
   coords: { lat: number; lon: number };
 }) {
   const [now, setNow] = useState(() => new Date());
+  const phone = useMediaQuery(PHONE);
+  const canHover = useMediaQuery(CAN_HOVER);
   const weather = useWeather(coords);
   const visitorZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || timeZone, [timeZone]);
 
@@ -88,6 +92,40 @@ export function LocalTime({
   }).format(now);
   const city = place.split(',')[0];
 
+  const readout = (
+    <>
+      <span className="local-time__place">
+        {weather && <img className="local-time__sky" src={weather.icon} alt="" width={24} height={24} />}
+        {place}
+      </span>
+      <span className="local-time__clock">
+        <time dateTime={now.toISOString()}>
+          {[...clock].map((c, i) =>
+            /\d/.test(c) ? (
+              <Digit key={i} value={Number(c)} />
+            ) : (
+              <span key={i} className="local-time__colon">
+                {c}
+              </span>
+            ),
+          )}
+          <span className="local-time__unit">
+            {get('dayPeriod')} {get('timeZoneName')}
+          </span>
+        </time>
+      </span>
+    </>
+  );
+
+  // Without a pointer it is only a readout: nothing to press, no card.
+  if (phone || !canHover) {
+    return (
+      <span className="local-time" role="img" aria-label={`${place}, ${label}`}>
+        {readout}
+      </span>
+    );
+  }
+
   return (
     <span className="local-time-wrap">
       <button
@@ -96,26 +134,7 @@ export function LocalTime({
         aria-describedby="local-time-card"
         aria-label={`${place}, ${label}`}
       >
-        <span className="local-time__place">
-          {weather && <img className="local-time__sky" src={weather.icon} alt="" width={24} height={24} />}
-          {place}
-        </span>
-        <span className="local-time__clock">
-          <time dateTime={now.toISOString()}>
-            {[...clock].map((c, i) =>
-              /\d/.test(c) ? (
-                <Digit key={i} value={Number(c)} />
-              ) : (
-                <span key={i} className="local-time__colon">
-                  {c}
-                </span>
-              ),
-            )}
-            <span className="local-time__unit">
-              {get('dayPeriod')} {get('timeZoneName')}
-            </span>
-          </time>
-        </span>
+        {readout}
       </button>
 
       <span className="local-time__card" id="local-time-card" role="tooltip">

@@ -5,7 +5,8 @@ import { PanInfo, motion, useDragControls, useReducedMotion } from 'framer-motio
    its ground at the top and the words about it underneath, all in one column.
    The page stays in sight around it. The handle, Esc, a click outside and
    pulling the sheet down by its handle all put it away. (The arrangement is
-   after davidtheophine.com's playground.) */
+   after davidtheophine.com's playground.) A finger can pull the sheet down
+   from anywhere on it, once it is scrolled to its top. */
 
 /* How far, or how fast (px a second), the handle is pulled to close it. */
 const PULLED = 140;
@@ -62,6 +63,44 @@ export function Stage({ label, open, onClose, onClosed, children }: StageProps) 
     if (offset.y > PULLED || velocity.y > FLUNG) onClose();
   };
 
+  // The same pull, begun with a finger anywhere on the sheet. It only counts
+  // when there is nothing above to scroll back to and the finger goes down;
+  // anything else is left to the browser, and so is a piece that takes the
+  // whole gesture for itself.
+  const scroll = useRef<HTMLDivElement>(null);
+  const press = useRef<PointerEvent | null>(null);
+  useEffect(() => {
+    const el = scroll.current!;
+    if (reduce) return;
+    let from: { x: number; y: number } | null = null;
+    let pulling = false;
+    const start = (e: TouchEvent) => {
+      pulling = false;
+      from = null;
+      if (e.touches.length > 1 || el.scrollTop > 0) return;
+      for (let n = e.target as Element | null; n && n !== el; n = n.parentElement) if (getComputedStyle(n).touchAction === 'none') return;
+      from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+    const move = (e: TouchEvent) => {
+      if (!from) return;
+      if (!pulling) {
+        const down = e.touches[0].clientY - from.y;
+        const across = Math.abs(e.touches[0].clientX - from.x);
+        if (!down && !across) return;
+        if (down <= across || !e.cancelable || !press.current) return void (from = null);
+        pulling = true;
+        drag.start(press.current);
+      }
+      e.preventDefault();
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+    };
+  }, [drag, reduce]);
+
   const away = reduce ? { opacity: 0 } : { y: '102%' };
   const here = reduce ? { opacity: 1 } : { y: 0 };
   const ease = reduce ? { duration: 0.18 } : open ? { type: 'spring' as const, stiffness: 210, damping: 30 } : { duration: 0.34, ease: [0.5, 0, 0.75, 0.4] };
@@ -95,7 +134,7 @@ export function Stage({ label, open, onClose, onClosed, children }: StageProps) 
           }}
           onClick={() => !moved.current && onClose()}
         />
-        <div className="stage__scroll">
+        <div ref={scroll} className="stage__scroll" onPointerDownCapture={(e) => (press.current = e.nativeEvent)}>
           <div className="stage__column">{children}</div>
         </div>
       </motion.div>

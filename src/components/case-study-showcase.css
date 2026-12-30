@@ -976,6 +976,28 @@
   .sc-row > .sc-stage > .sc-stage__surface {
     height: 250px;
   }
+  /* A row of tall pictures keeps its order side by side: it is swiped, and
+     the next one looks in from the edge. */
+  .sc-row[data-swipe] {
+    display: flex;
+    gap: 16px;
+    contain: inline-size;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--space-page));
+    padding: 1px var(--space-page);
+    scroll-padding-inline: var(--space-page);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .sc-row[data-swipe]::-webkit-scrollbar {
+    display: none;
+  }
+  .sc-row[data-swipe] > * {
+    flex: none;
+    width: 70%;
+    scroll-snap-align: start;
+  }
   .sc-decision__media {
     margin-top: 40px;
   }
@@ -985,6 +1007,13 @@
   }
   .sc-bezel > video {
     border-radius: 9px;
+  }
+}
+
+/* The dialogs on their stages fill more of a phone, all by the same amount. */
+@media (min-width: 360px) and (max-width: 640px) {
+  .sc-row > .sc-stage .sc-stage__ui {
+    scale: 1.2;
   }
 }
 

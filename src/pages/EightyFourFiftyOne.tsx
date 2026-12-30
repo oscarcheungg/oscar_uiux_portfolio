@@ -770,6 +770,7 @@ export function EightyFourFiftyOne() {
               alt="Choosing a campaign type during setup, with an AI Planning Recommendations panel beside it showing planning completeness, 3 of 5 applied, and a suggestion to use Product Listing Ads"
               label="Concept"
               caption="AI planning recommendations beside campaign setup."
+              pan={620}
             />
             <ShowcaseImage
               look="cutout"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CAN_HOVER, PHONE, useMediaQuery } from '../lib/useMediaQuery';
 
 /* "Product Designer & Engineer", where each role shows a bit of itself when
    hovered (hover only: they aren't controls, so they stay out of the tab
@@ -10,9 +11,13 @@ import { useEffect, useRef, useState } from 'react';
    - Engineer: the letters run through code symbols and settle, left to
      right, as <Engineer /> in blue, the brackets sliding in around it.
 
-   Screen readers get the plain line; the effects are decoration. */
+   Screen readers get the plain line; the effects are decoration. Phones,
+   and anything else without a pointer, get the plain line too. */
 
 export function RoleLine() {
+  const phone = useMediaQuery(PHONE);
+  const canHover = useMediaQuery(CAN_HOVER);
+  if (phone || !canHover) return <p className="intro__role">Product Designer &amp; Engineer</p>;
   return (
     <p className="intro__role" aria-label="Product Designer & Engineer">
       <DesignerWord />

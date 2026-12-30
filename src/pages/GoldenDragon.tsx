@@ -155,6 +155,7 @@ export function GoldenDragon() {
               size={[1223, 1139]}
               label="Sketches"
               zoomable
+              pan={640}
             />
             <div className="gd-plans__wires">
               <ShowcaseImage
@@ -163,6 +164,7 @@ export function GoldenDragon() {
                 size={[1130, 1110]}
                 label="Desktop wireframes"
                 zoomable
+                pan={600}
               />
             </div>
           </div>

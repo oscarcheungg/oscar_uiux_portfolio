@@ -14,8 +14,8 @@ export function useMediaQuery(query: string) {
   return matches;
 }
 
-/* A phone-sized window. */
-export const PHONE = '(max-width: 640px)';
+/* A phone: a narrow window, or one held sideways (wide, but very low). */
+export const PHONE = '(max-width: 640px), ((max-height: 500px) and (hover: none))';
 /* A phone, or a tablet held upright: the stacked layout with no pointer. */
 export const HANDHELD = '(max-width: 640px), ((max-width: 1023px) and (hover: none))';
 /* A real pointer that can hover: a mouse or trackpad, not a finger. */

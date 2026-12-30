@@ -389,7 +389,7 @@ export function Spotify() {
             A mode that stays on is risky if you forget about it, because songs could land in the
             wrong playlist. So the first question was how to show it. I sketched three options.
           </ShowcaseText>
-          <ShowcaseRow columns={3}>
+          <ShowcaseRow columns={3} swipe>
             {ACTIVE_STATES.map((s) => (
               <ShowcaseImage key={s.label} maxWidth={260} {...s} />
             ))}
@@ -398,7 +398,7 @@ export function Spotify() {
             Playlist Mode could do what Edit and Add already did. I folded them in one at a time and
             weighed what each step gave up.
           </ShowcaseHeading>
-          <ShowcaseRow columns={3}>
+          <ShowcaseRow columns={3} swipe>
             {BUTTON_ROUNDS.map((s) => (
               <ShowcaseImage key={s.label} maxWidth={260} {...s} />
             ))}

@@ -165,6 +165,7 @@ export function Centible() {
                 alt="Sketch comparing a partial overlay with a full-screen overlay, with a note that users did not engage with the extra filtering options"
                 size={[1399, 684]}
                 maxWidth={760}
+                pan={640}
               />
             </div>
           </ShowcaseDecision>
@@ -258,7 +259,7 @@ export function Centible() {
               <ShowcaseImage
                 src={`${ASSETS}/centibleGala.jpg`}
                 alt="The Centible team at the App Team Carolina Gala"
-                size={[3096, 2064]}
+                size={[1600, 1066]}
                 look="screen"
               />
             }

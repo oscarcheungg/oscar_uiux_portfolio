@@ -49,3 +49,13 @@
 .gd-delivery .sc-caption {
   text-align: center;
 }
+
+/* On a phone the wireframes keep a readable size and scroll sideways, out to
+   the screen's edges, so the frame goes. */
+@media (max-width: 640px) {
+  .gd-plans__wires .sc-figure__media[data-pan] {
+    padding: 1px var(--space-page);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

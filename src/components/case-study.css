@@ -779,6 +779,7 @@
   .cs-page {
     --space-page: 16px;
     padding-top: 28px;
+    padding-bottom: 48px;
   }
 }
 
@@ -792,5 +793,10 @@
   /* Its 12px of tap padding plus 16px keeps the usual 28px above the cover. */
   .cs-back--inline {
     margin-bottom: 16px;
+  }
+  .cs-link {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
   }
 }

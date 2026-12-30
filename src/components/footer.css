@@ -175,7 +175,11 @@ html[data-theme='dark'] .site-footer__links a {
    crests fit the narrow width. */
 @media (max-width: 640px) {
   .site-footer {
-    height: 250px;
+    height: 200px;
+  }
+
+  .site-footer__base {
+    height: 165px;
   }
 
   .site-footer__sky {
@@ -185,7 +189,7 @@ html[data-theme='dark'] .site-footer__links a {
 
   .site-footer__crest {
     width: calc(var(--w) * 1.9);
-    height: 140px;
+    height: 110px;
     filter: blur(26px);
   }
 
@@ -220,5 +224,13 @@ html[data-theme='dark'] .site-footer__links a {
 
   .site-footer__links li:last-child a {
     min-width: 0;
+  }
+}
+
+/* On a phone the links start from the left, so the last can be as wide as
+   the rest. */
+@media (max-width: 640px) and (pointer: coarse) {
+  .site-footer__links li:last-child a {
+    min-width: 44px;
   }
 }

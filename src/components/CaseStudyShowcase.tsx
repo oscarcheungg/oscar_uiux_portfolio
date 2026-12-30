@@ -322,9 +322,9 @@ export function ShowcaseStep({ title, text, children }: { title: string; text?: 
 }
 
 /* Cutouts side by side, all at the same scale. */
-export function ShowcaseRow({ columns, children }: { columns: 2 | 3; children: ReactNode }) {
+export function ShowcaseRow({ columns, swipe = false, children }: { columns: 2 | 3; swipe?: boolean; children: ReactNode }) {
   return (
-    <div className="sc-row" style={{ '--sc-n': columns } as CSSProperties}>
+    <div className="sc-row" data-swipe={swipe || undefined} style={{ '--sc-n': columns } as CSSProperties}>
       {children}
     </div>
   );
